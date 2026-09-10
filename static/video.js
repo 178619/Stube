@@ -903,8 +903,13 @@ window.addEventListener('load', () => {
             } else toNext()
             // showMask()
         })
+        navigator.mediaSession.setActionHandler('enterpictureinpicture', () => {
+            if (document.pictureInPictureEnabled && !video.disablePictureInPicture) {
+                video.requestPictureInPicture().catch(() => {})
+            }
+        })
     }
-    Array.from(document.querySelectorAll('#playlist > a')).forEach((v)=>{
+    Array.from(document.querySelectorAll('#playlist > a')).forEach((v) => {
         v.onclick = (e) => {
             e.preventDefault()
             document.querySelector('#playlist > a.playing').classList.remove('playing')
