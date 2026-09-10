@@ -126,7 +126,9 @@ func (a *App) Run() error {
 		}
 	}
 	for path := range a.Library.Paths {
-		a.Watcher.Add(path)
+		if err := a.Watcher.Add(path); err != nil {
+			log.Printf("watcher: %s %v", path, err)
+		}
 	}
 	buildFeed(a)
 	go startWatcher(a)

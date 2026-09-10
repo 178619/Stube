@@ -46,14 +46,54 @@ func (lib *Library) AddPath(p *Path) error {
 	return nil
 }
 
-func (lib *Library) RemovePath(p *Path) error {
+func (lib *Library) AddDir(fp string) (*Path, error) {
+	fp = filepath.ToSlash(fp)
+	lib.mu.RLock()
+	parent, ok := lib.Paths[path.Dir(fp)]
+	lib.mu.RUnlock()
+	if !ok {
+		return nil, errors.New("media: path not found")
+	}
+	p := &Path{
+		Path:   fp,
+		Prefix: path.Join(parent.Prefix, path.Base(fp)),
+	}
+	if err := lib.AddPath(p); err != nil {
+		return nil, err
+	}
+	return p, lib.Import(p)
+}
+
+func (lib *Library) RemovePath(fp string) error {
 	lib.mu.Lock()
 	defer lib.mu.Unlock()
-	v, ok := lib.Paths[p.Path]
-	if ok {
-		delete(lib.Videos, p.Path)
-		log.Println("Removed Path:", v.Path)
+	p, ok := lib.Paths[fp]
+	if !ok {
+		return errors.New("media: path not found")
 	}
+	delete(lib.Paths, fp)
+	prefix := fp + "/"
+	for id, sp := range lib.Paths {
+		if sp.Path == fp || strings.HasPrefix(sp.Path, prefix) {
+			delete(lib.Paths, id)
+		}
+	}
+	for id, v := range lib.Videos {
+		if v.Path == fp || strings.HasPrefix(v.Path, prefix) {
+			delete(lib.Videos, id)
+		}
+	}
+	for id, v := range lib.Images {
+		if v.Path == fp || strings.HasPrefix(v.Path, prefix) {
+			delete(lib.Images, id)
+		}
+	}
+	for id, v := range lib.Captions {
+		if v.Path == fp || strings.HasPrefix(v.Path, prefix) {
+			delete(lib.Captions, id)
+		}
+	}
+	log.Println("Removed Path:", p.Path)
 	return nil
 }
 
@@ -152,17 +192,22 @@ func (lib *Library) Remove(fp string) {
 	if len(p.Prefix) > 0 {
 		id = path.Join(p.Prefix, id)
 	}
-	if strings.HasSuffix(strings.ToUpper(n), ".VTT") {
-		v, ok := lib.Captions[id]
-		if ok {
+	switch strings.ToUpper(n)[strings.LastIndex(n, ".")+1:] {
+	case "VTT":
+		if v, ok := lib.Captions[id]; ok {
 			delete(lib.Captions, id)
 			log.Println("Removed:", v.Path)
 		}
-	}
-	v, ok := lib.Videos[id]
-	if ok {
-		delete(lib.Videos, id)
-		log.Println("Removed:", v.Path)
+	case "PNG", "BMP", "GIF", "WEBP", "JPG", "JPEG":
+		if v, ok := lib.Images[id]; ok {
+			delete(lib.Images, id)
+			log.Println("Removed:", v.Path)
+		}
+	default:
+		if v, ok := lib.Videos[id]; ok {
+			delete(lib.Videos, id)
+			log.Println("Removed:", v.Path)
+		}
 	}
 }
 

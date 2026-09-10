@@ -1,6 +1,9 @@
 package app
 
 import (
+	"log"
+	"os"
+	"path/filepath"
 	"time"
 
 	fs "github.com/fsnotify/fsnotify"
@@ -40,8 +43,7 @@ func startWatcher(a *App) {
 			// handle remove events first
 			if len(removeEvents) > 0 {
 				for p := range removeEvents {
-					// a.Library.RemovePath()
-					a.Library.Remove(p)
+					handleRemove(a, p)
 				}
 				// clear map
 				removeEvents = make(map[string]struct{})
@@ -49,8 +51,7 @@ func startWatcher(a *App) {
 			// then handle add events
 			if len(addEvents) > 0 {
 				for p := range addEvents {
-					// a.Library.AddPath()
-					a.Library.Add(p)
+					handleAdd(a, p)
 				}
 				// clear map
 				addEvents = make(map[string]struct{})
@@ -62,4 +63,39 @@ func startWatcher(a *App) {
 			timer.Reset(debounceTimeout)
 		}
 	}
+}
+
+func handleAdd(a *App, fp string) {
+	fp = filepath.ToSlash(fp)
+	info, err := os.Stat(fp)
+	if err != nil {
+		return
+	}
+	if info.IsDir() {
+		p, err := a.Library.AddDir(fp)
+		if err != nil {
+			log.Println("watcher:", err)
+			return
+		}
+		if err := a.Watcher.Add(p.Path); err != nil {
+			log.Println("watcher:", p.Path, err)
+		}
+		return
+	}
+	if err := a.Library.Add(fp); err != nil {
+		log.Println("watcher:", fp, err)
+	}
+}
+
+func handleRemove(a *App, fp string) {
+	fp = filepath.ToSlash(fp)
+	if _, ok := a.Library.Paths[fp]; ok {
+		if err := a.Library.RemovePath(fp); err != nil {
+			log.Println("watcher:", err)
+			return
+		}
+		a.Watcher.Remove(fp)
+		return
+	}
+	a.Library.Remove(fp)
 }
