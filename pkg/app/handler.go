@@ -174,6 +174,7 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 	case "VTT":
 		m, ok := a.Library.Captions[id]
 		if !ok {
+			w.WriteHeader(404)
 			return
 		}
 		name := m.FileName
@@ -184,6 +185,7 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 	case "PNG", "BMP", "GIF", "WEBP", "JPG", "JPEG":
 		m, ok := a.Library.Images[id]
 		if !ok {
+			w.WriteHeader(404)
 			return
 		}
 		name := m.FileName
@@ -194,6 +196,7 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 	default:
 		m, ok := a.Library.Videos[id]
 		if !ok {
+			w.WriteHeader(404)
 			return
 		}
 		name := m.FileName
@@ -215,6 +218,7 @@ func (a *App) thumbHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/t/%s", id)
 	m, ok := a.Library.Videos[id]
 	if !ok {
+		w.WriteHeader(404)
 		return
 	}
 	w.Header().Set("Cache-Control", "public, max-age=7776000")
