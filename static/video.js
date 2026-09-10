@@ -1,4 +1,4 @@
-(()=>{
+(() => {
 
 const {location, document} = window
 
@@ -116,8 +116,8 @@ window.addEventListener('load', () => {
         d.classList.add('minialert')
         d.innerHTML = v
         document.getElementById("mask").appendChild(d)
-        setTimeout(()=>{if (d) d.style.opacity = 0}, 2250)
-        setTimeout(()=>{if (d) d.remove()}, 3000)
+        setTimeout(() => {if (d) d.style.opacity = 0}, 2250)
+        setTimeout(() => {if (d) d.remove()}, 3000)
         return d
     }
     const oneAlertHandler = []
@@ -174,7 +174,7 @@ window.addEventListener('load', () => {
     const languageNames = window.Intl?.DisplayNames ? new Intl.DisplayNames(navigator.languages, { type: 'language' }) : undefined
     const updateVisibility = () => {
         const key = getSearchKey(document.getElementById('search')?.value)
-        document.querySelectorAll('#playlist > a').forEach((v)=>{
+        document.querySelectorAll('#playlist > a').forEach((v) => {
             v.classList.toggle('hidden', !(!key ||
                 getSearchKey(v.title).includes(key) ||
                 getSearchKey(v.name).includes(key) ||
@@ -217,7 +217,7 @@ window.addEventListener('load', () => {
     }
     const addTime = (v) => {
         let q = video.currentTime + v
-        if (video.loop) {
+        if (video.loop && video.duration) {
             while (q > video.duration) q -= video.duration
             while (q < 0) q += video.duration
         }
@@ -227,7 +227,7 @@ window.addEventListener('load', () => {
 
     const toPrev = () => {
         const playlist = Array.from(document.querySelectorAll('#playlist > a:not(.ousted)'))
-        const index = playlist.findIndex((v)=>{return v.classList.contains('playing')})
+        const index = playlist.findIndex((v) => {return v.classList.contains('playing')})
         document.querySelector('.playing')?.classList.remove('playing')
         const target = playlist[(index-1+playlist.length)%playlist.length]
         target.classList.add('playing')
@@ -237,7 +237,7 @@ window.addEventListener('load', () => {
 
     const toNext = () => {
         const playlist = Array.from(document.querySelectorAll('#playlist > a:not(.ousted)'))
-        const index = playlist.findIndex((v)=>{return v.classList.contains('playing')})
+        const index = playlist.findIndex((v) => {return v.classList.contains('playing')})
         document.querySelector('.playing')?.classList.remove('playing')
         const target = playlist[(index+1)%playlist.length]
         target.classList.add('playing')
@@ -247,7 +247,7 @@ window.addEventListener('load', () => {
 
     const toRandom = () => {
         const playlist = Array.from(document.querySelectorAll('#playlist > a:not(.ousted)'))
-        const index = playlist.findIndex((v)=>{return v.classList.contains('playing')})
+        const index = playlist.findIndex((v) => {return v.classList.contains('playing')})
         document.querySelector('.playing')?.classList.remove('playing')
         let ni = Math.floor(Math.random()*(playlist.length-1))
         if (ni >= index) ni += 1
@@ -302,10 +302,10 @@ window.addEventListener('load', () => {
                     video.appendChild(track)
                 })
             } else document.getElementById('captions').style.display = 'none'
-        })
+        }).catch(() => {})
     }
 
-    // const locationOptions = Object.fromEntries(location.search.slice(1).split('&').filter((v)=>{return v.length}).map((v)=>{return [v.split('=')[0], v.split('=').slice(1).join('=')]}))
+    // const locationOptions = Object.fromEntries(location.search.slice(1).split('&').filter((v) => {return v.length}).map((v) => {return [v.split('=')[0], v.split('=').slice(1).join('=')]}))
 
     document.body.onkeydown = (e) => {
         if (!keyList.includes(e.key) || e.target.id == 'search' || e.ctrlKey) return
@@ -315,28 +315,22 @@ window.addEventListener('load', () => {
             case "k":
                 document.getElementById('center').style.transform = 'scale(0.875)'
                 playOrPause()
-                setTimeout(()=>{document.getElementById('center').style.transform = null}, 100)
+                setTimeout(() => {document.getElementById('center').style.transform = null}, 100)
                 break
             case "j":
-                addTime(-5)
+                addTime(-10)
+                break
             case "ArrowLeft":
                 addTime(-5)
                 break
             case "l":
-                addTime(5)
+                addTime(10)
+                break
             case "ArrowRight":
                 addTime(5)
                 break
-            case "0":
-            case "1":
-            case "2":
-            case "3":
-            case "4":
-            case "5":
-            case "6":
-            case "7":
-            case "8":
-            case "9":
+            case "0": case "1": case "2": case "3": case "4":
+            case "5": case "6": case "7": case "8": case "9":
                 video.currentTime = video.duration / 10 * parseInt(e.key)
                 oneAlert('To: '+getTimeString(video.currentTime))
                 break
@@ -490,7 +484,7 @@ window.addEventListener('load', () => {
     document.getElementById('loop').onclick = (e) => {
         if (e.pointerType == 'mouse' && e.button != 0) return
         if (musicLoopMode == 'random' || video.loop && document.querySelector('.embed')) {
-            if (isMusic) Array.from(document.querySelectorAll('#playlist > a')).sort(trackSorter).forEach((v)=>{
+            if (isMusic) Array.from(document.querySelectorAll('#playlist > a')).sort(trackSorter).forEach((v) => {
                 document.getElementById('playlist').appendChild(v)
             })
             musicLoopMode = null
@@ -498,7 +492,7 @@ window.addEventListener('load', () => {
             document.getElementById("loop").style.backgroundImage = 'url(/static/icons/repeat-off.svg)'
             oneAlert('Repeat: Off')
         } else if (musicLoopMode == 'repeat') {
-            if (isMusic) Array.from(document.querySelectorAll('#playlist > a:not(.playing)')).map((v)=>[v, Math.random()]).sort(([v1, a1], [v2, a2])=>a1-a2).map(([v])=>v).forEach((v)=>{
+            if (isMusic) Array.from(document.querySelectorAll('#playlist > a:not(.playing)')).map((v)=>[v, Math.random()]).sort(([v1, a1], [v2, a2])=>a1-a2).map(([v])=>v).forEach((v) => {
                 document.getElementById('playlist').appendChild(v)
             })
             musicLoopMode = 'random'
@@ -531,7 +525,7 @@ window.addEventListener('load', () => {
             if (video.volume > 0.05) video.volume = Math.round(video.volume * 20 - 1) / 20; else video.volume = 0
         }
         document.getElementById('volume-icon').style.transform = 'scale(0.875)'
-        setTimeout(()=>{document.getElementById('volume-icon').style.transform = null}, 100)
+        setTimeout(() => {document.getElementById('volume-icon').style.transform = null}, 100)
         updateVolume()
     }
     document.getElementById('volume').oninput = () => {
@@ -567,7 +561,7 @@ window.addEventListener('load', () => {
             }
         }
         ul.appendChild(cl)
-        tracks.forEach((v)=>{
+        tracks.forEach((v) => {
             const li = document.createElement('li')
             try {
                 li.textContent = languageNames.of(v.language)
@@ -626,7 +620,7 @@ window.addEventListener('load', () => {
             oneAlert('Preserve Pitch: ' + video.preservesPitch)
         }
         ul.appendChild(li)
-        speedList.forEach((v)=>{
+        speedList.forEach((v) => {
             const li = document.createElement('li')
             li.textContent = v + 'x'
             li.onclick = (e) => {
@@ -648,7 +642,7 @@ window.addEventListener('load', () => {
         }
         oneAlert('Playspeed: ' + video.playbackRate + 'x')
         document.getElementById('playspeed').style.transform = 'scale(0.875)'
-        setTimeout(()=>{document.getElementById('playspeed').style.transform = null}, 100)
+        setTimeout(() => {document.getElementById('playspeed').style.transform = null}, 100)
     }
     document.getElementById('embedlink').onclick = (e) => {
         if (e.pointerType == 'mouse' && e.button == 1) {
@@ -732,13 +726,13 @@ window.addEventListener('load', () => {
             document.querySelectorAll('#mask cue').forEach(c=>{
                 if (!activeCues.includes(c.cue)) c.remove()
             })
-            activeCues.forEach((cue)=>{
+            activeCues.forEach(cue => {
                 if (currentCueList.includes(cue)) return
                 const c = document.createElement('cue')
                 c.cue = cue
-                c.innerHTML = cue.text.replace(/\<c\..*?\>/g, (v)=>{
-                    if (v.startsWith('<c.color') && v.length == 15) return ('<c style="color:#'+v.slice(8, -1)+';">')
-                    return ('<c class="'+v.slice(3, -1)+'">')
+                c.innerHTML = cue.text.replace(/\<c\..*?\>/g, v => {
+                    if (v.startsWith('<c.color') && v.length == 15) return '<c style="color:#' + v.slice(8, -1) + ';">'
+                    return '<c class="' + v.slice(3, -1) + '">'
                 })
                 if (cue.line == 'auto') {
                     c.style.bottom = '0.5lh'
@@ -791,7 +785,7 @@ window.addEventListener('load', () => {
     }
     video.onplay = () => {
         if (navigator.mediaSession) {
-            if (navigator.mediaSession.playbackState != 'playing') setTimeout(()=>{navigator.mediaSession.playbackState = 'playing'}, 0)
+            if (navigator.mediaSession.playbackState != 'playing') setTimeout(() => {navigator.mediaSession.playbackState = 'playing'}, 0)
             if (video.duration) navigator.mediaSession.setPositionState({
                 duration: video.duration,
                 playbackRate: video.playbackRate,
@@ -801,7 +795,7 @@ window.addEventListener('load', () => {
     }
     video.onpause = () => {
         if (navigator.mediaSession) {
-            if (navigator.mediaSession.playbackState != 'paused') setTimeout(()=>{navigator.mediaSession.playbackState = 'paused'}, 0)
+            if (navigator.mediaSession.playbackState != 'paused') setTimeout(() => {navigator.mediaSession.playbackState = 'paused'}, 0)
             if (video.duration) navigator.mediaSession.setPositionState({
                 duration: video.duration,
                 playbackRate: video.playbackRate,
@@ -829,7 +823,7 @@ window.addEventListener('load', () => {
         } else {
             document.getElementById("volume-icon").style.backgroundImage = 'url(/static/icons/volume-high.svg)'
         }
-        oneAlert('Volume: '+(video.muted ? 'Muted' : Math.floor(video.volume * 100)+'%'))
+        oneAlert('Volume: ' + (video.muted ? 'Muted' : Math.floor(video.volume * 100) + '%'))
     }
 
     let lastTime = performance.now()
@@ -854,35 +848,35 @@ window.addEventListener('load', () => {
                 }
             ]
         })
-        navigator.mediaSession.setActionHandler('play', ()=>{
+        navigator.mediaSession.setActionHandler('play', () => {
             if (!(video.currentTime > 0 && !video.paused && !video.ended && video.readyState > 2)) {
                 video.play()
             }
             // showMask()
         })
-        navigator.mediaSession.setActionHandler('pause', ()=>{
+        navigator.mediaSession.setActionHandler('pause', () => {
             if (!!(video.currentTime > 0 && !video.paused && !video.ended && video.readyState > 2)) {
                 video.pause()
             }
             // showMask()
         })
-        navigator.mediaSession.setActionHandler('stop', ()=>{
+        navigator.mediaSession.setActionHandler('stop', () => {
             if (!!(video.currentTime > 0 && !video.paused && !video.ended && video.readyState > 2)) {
                 video.pause()
-                if (navigator.mediaSession && navigator.mediaSession.playbackState != 'none') navigator.mediaSession.playbackState = 'none'
+                if (navigator.mediaSession.playbackState != 'none') navigator.mediaSession.playbackState = 'none'
             }
             video.currentTime = 0
             // showMask()
         })
-        navigator.mediaSession.setActionHandler('seekbackward', ()=>{
+        navigator.mediaSession.setActionHandler('seekbackward', () => {
             addTime(-10)
             // showMask()
         })
-        navigator.mediaSession.setActionHandler('seekforward', ()=>{
+        navigator.mediaSession.setActionHandler('seekforward', () => {
             addTime(10)
             // showMask()
         })
-        navigator.mediaSession.setActionHandler('seekto', ({seekTime})=>{
+        navigator.mediaSession.setActionHandler('seekto', ({seekTime}) => {
             video.currentTime = seekTime
             if (video.duration) navigator.mediaSession.setPositionState({
                 duration: video.duration,
@@ -891,13 +885,13 @@ window.addEventListener('load', () => {
             })
             // showMask()
         })
-        navigator.mediaSession.setActionHandler('previoustrack', ()=>{
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
             if (video.currentTime > 5) {
                 video.currentTime = 0
             } else toPrev()
             // showMask()
         })
-        navigator.mediaSession.setActionHandler('nexttrack', ()=>{
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
             if (!isMusic && musicLoopMode == 'random') {
                 toRandom()
             } else toNext()
@@ -922,7 +916,7 @@ window.addEventListener('load', () => {
         }
     })
     if (isMusic) {
-        Array.from(document.querySelectorAll('#playlist > a')).sort(trackSorter).forEach((v)=>{
+        Array.from(document.querySelectorAll('#playlist > a')).sort(trackSorter).forEach((v) => {
             document.getElementById('playlist').appendChild(v)
         })
         if (navigator.getAutoplayPolicy && navigator.getAutoplayPolicy("mediaelement") == 'allowed') {
@@ -962,7 +956,7 @@ window.addEventListener('load', () => {
         rd.textContent = 'Random'
         rd.onclick = isMusic ? toRandom : () => {
             const playlist = Array.from(document.querySelectorAll('#playlist > a'))
-            const index = playlist.findIndex((v)=>{return v.classList.contains('playing')})
+            const index = playlist.findIndex((v) => {return v.classList.contains('playing')})
             let ni = Math.floor(Math.random()*(playlist.length-1))
             if (ni >= index) ni += 1
             const target = playlist[ni%playlist.length]
