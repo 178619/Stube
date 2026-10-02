@@ -77,6 +77,8 @@ func NewApp(cfg *Config) (*App, error) {
 	r.HandleFunc("/n/{prefix:.*}/{id}", a.infoHandler).Methods("GET")
 	r.HandleFunc("/i", a.imageHandler).Methods("GET")
 	r.HandleFunc("/i/{prefix:.*}", a.imageHandler).Methods("GET")
+	r.HandleFunc("/d", a.dirHandler).Methods("GET")
+	r.HandleFunc("/d/{prefix:.*}", a.dirHandler).Methods("GET")
 	r.HandleFunc("/feed.xml", a.rssHandler).Methods("GET")
 	// Static file handler
 	r.PathPrefix("/static/").Handler(http.StripPrefix(

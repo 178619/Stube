@@ -1,0 +1,44 @@
+{{ $prefix := .Prefix }}
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>{{ if $prefix }}{{ $prefix }}{{ else }}/{{ end }} - Stube</title>
+        {{ template "head.html" }}
+    </head>
+    <body>
+        <nav><a href="/">Stube</a></nav>
+        <main>
+            <div id="dirview">
+                {{ if $prefix }}
+                    <a href="/d/{{ .ParentPrefix }}">
+                        <h1>..</h1>
+                    </a>
+                {{ end }}
+                {{ range $d := .Dirs }}
+                    <a href="/d/{{ $d.Prefix }}">
+                        <h1>{{ $d.Prefix }}</h1>
+                    </a>
+                {{ end }}
+                {{ range $v := .Videos }}
+                    <a href="/v/{{ $v.Ref }}">
+                        <h1>{{ $v.FileName }}</h1>
+                        <h2><form action="/n/{{ $v.Ref }}" method="get">
+                            <input type="submit" value="metadata">
+                        </form></h2>
+                    </a>
+                {{ end }}
+                {{ range $i := .Images }}
+                    <a href="/i/{{ $i.Prefix }}">
+                        <h1>{{ $i.FileName }}</h1>
+                        <h2>{{ $i.Modified }} ∙ {{ $i.Size }}B</h2>
+                    </a>
+                {{ end }}
+                {{ range $f := .Captions }}
+                    <a href="/f/{{ $f.Ref }}">
+                        <h1>{{ $f.FileName }}</h1>
+                    </a>
+                {{ end }}
+            </div>
+        </main>
+    </body>
+</html>

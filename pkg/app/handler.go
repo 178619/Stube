@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"path"
+	"sort"
 	"strings"
 
 	"github.com/178619/stube/pkg/media"
@@ -239,21 +240,86 @@ func (a *App) imageHandler(w http.ResponseWriter, r *http.Request) {
 		prefix = ""
 	}
 	log.Printf("/i/%s", prefix)
-	paths := make(map[string]*media.Path, 0)
-	for k, v := range a.Library.Paths {
-		if strings.HasPrefix(v.Prefix, prefix) {
-			paths[k] = v
-		}
-	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	a.Templates.ExecuteTemplate(w, "image.html", &struct {
 		ImageList media.ImageList
-		Paths     map[string]*media.Path
 		Prefix    string
 	}{
 		ImageList: a.Library.ImageList(),
-		Paths:     paths,
 		Prefix:    prefix,
+	})
+}
+
+// HTTP handler for /d/prefix
+func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
+	vars := mux.Vars(r)
+	prefix, ok := vars["prefix"]
+	if !ok {
+		prefix = ""
+	}
+	log.Printf("/d/%s", prefix)
+
+	dirs := make([]*media.Path, 0)
+	for _, p := range a.Library.Paths {
+		if p.Prefix == prefix || !strings.HasPrefix(p.Prefix, prefix) {
+			continue
+		}
+		rest := strings.TrimPrefix(p.Prefix, prefix)
+		rest = strings.TrimPrefix(rest, "/")
+		if rest == "" || strings.Contains(rest, "/") {
+			continue
+		}
+		dirs = append(dirs, p)
+	}
+	sort.Slice(dirs, func(i, j int) bool { return dirs[i].Prefix < dirs[j].Prefix })
+
+	videos := make(media.Playlist, 0)
+	for _, v := range a.Library.Videos {
+		if v.Prefix == prefix {
+			videos = append(videos, v)
+		}
+	}
+	sort.Sort(videos)
+
+	images := make(media.ImageList, 0)
+	for _, v := range a.Library.Images {
+		if v.Prefix == prefix {
+			images = append(images, v)
+		}
+	}
+	sort.Sort(images)
+
+	captions := make([]*media.Caption, 0)
+	for _, v := range a.Library.Captions {
+		if v.Prefix == prefix {
+			captions = append(captions, v)
+		}
+	}
+	sort.Slice(captions, func(i, j int) bool { return captions[i].FileName < captions[j].FileName })
+
+	parentPrefix := ""
+	if prefix != "" {
+		parentPrefix = path.Dir(prefix)
+		if parentPrefix == "." {
+			parentPrefix = ""
+		}
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	a.Templates.ExecuteTemplate(w, "directory.html", &struct {
+		Prefix       string
+		ParentPrefix string
+		Dirs         []*media.Path
+		Videos       media.Playlist
+		Images       media.ImageList
+		Captions     []*media.Caption
+	}{
+		Prefix:       prefix,
+		ParentPrefix: parentPrefix,
+		Dirs:         dirs,
+		Videos:       videos,
+		Images:       images,
+		Captions:     captions,
 	})
 }
 

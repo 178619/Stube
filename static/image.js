@@ -119,5 +119,4 @@ window.addEventListener('load', () => {
         load()
     }
     document.getElementById('viewer').style.overflowY = 'hidden'
-    document.getElementById('paths').style.display = 'none'
 })
