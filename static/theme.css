@@ -602,6 +602,7 @@ details.description {
 }
 
 #mask #control button {
+    position: relative;
     width: 32px;
     height: 32px;
     display: flex;
@@ -1042,6 +1043,7 @@ nav > #range {
 }
 
 #player #listBar button {
+    position: relative;
     width: 24px;
     height: 24px;
     display: flex;
@@ -1122,6 +1124,7 @@ nav > #range {
 }
 
 #playlistNavigator button {
+    position: relative;
     width: 24px;
     height: 24px;
     background-color: transparent;
@@ -1140,6 +1143,19 @@ nav > #range {
 
 #playlistNavigator button:active {
     transform: scale(0.875);
+}
+
+#mask > button:active::after,
+#mask #control button:active::after,
+#player #listBar button:active::after,
+#playlistNavigator button:active::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: scale(1.142857);
 }
 
 #playlistNavigator #playlistNavigatorBar {
