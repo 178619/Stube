@@ -114,7 +114,7 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 			Captions map[string]*media.Caption
 		}{
 			Playing:  &media.Video{ID: ""},
-			Playlist: a.Library.Playlist(),
+			Playlist: a.Library.AlbumPlaylist(""),
 			Captions: a.Library.Captions,
 		})
 		return
@@ -126,7 +126,7 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 		Captions map[string]*media.Caption
 	}{
 		Playing:  playing,
-		Playlist: a.Library.Playlist(),
+		Playlist: a.Library.AlbumPlaylist(playing.Album),
 		Captions: a.Library.Captions,
 	})
 }

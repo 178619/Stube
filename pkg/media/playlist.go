@@ -1,5 +1,7 @@
 package media
 
+import "sort"
+
 // Playlist holds an array of videos capable of sorting by Timestamp.
 type Playlist []*Video
 
@@ -16,6 +18,13 @@ func (p Playlist) Swap(i, j int) {
 // Less returns true if p[i] Timestamp is after p[j] (for sorting).
 func (p Playlist) Less(i, j int) bool {
 	return p[i].Timestamp.After(p[j].Timestamp)
+}
+
+// SortByTrack stably sorts the playlist by disc and track number (for sorting).
+func (p Playlist) SortByTrack() {
+	sort.SliceStable(p, func(i, j int) bool {
+		return p[i].Disc<<16+p[i].Track < p[j].Disc<<16+p[j].Track
+	})
 }
 
 type ImageList []*Image

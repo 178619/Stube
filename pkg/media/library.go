@@ -225,6 +225,21 @@ func (lib *Library) Playlist() Playlist {
 	return pl
 }
 
+// AlbumPlaylist returns a Playlist of videos in album, sorted by disc and track.
+func (lib *Library) AlbumPlaylist(album string) Playlist {
+	lib.mu.RLock()
+	defer lib.mu.RUnlock()
+	var pl Playlist
+	for _, v := range lib.Videos {
+		if v.Album == album {
+			pl = append(pl, v)
+		}
+	}
+	sort.Sort(pl)
+	pl.SortByTrack()
+	return pl
+}
+
 // Playlist returns a sorted Playlist of all videos.
 func (lib *Library) ImageList() ImageList {
 	lib.mu.RLock()

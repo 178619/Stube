@@ -902,9 +902,6 @@ document.addEventListener('DOMContentLoaded', () => {
         })
     })
     if (isMusic) {
-        Array.from(document.querySelectorAll('#playlist > a')).sort(trackSorter).forEach((v) => {
-            document.getElementById('playlist').appendChild(v)
-        })
         if (navigator.getAutoplayPolicy && navigator.getAutoplayPolicy("mediaelement") == 'allowed') {
             video.play()
         }
