@@ -161,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     let pointerWaitTime = 0
     let musicLoopMode = null
+    let lastCaptionLanguage = null
     const keyList = [
         " ", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", ",", ".", ">", "<", "Home", "End",
         "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "/", "f", "c", "k", "m", "j", "l", "N", "P"
@@ -368,6 +369,31 @@ document.addEventListener('DOMContentLoaded', () => {
             case "f":
                 getFullscreen()
                 break
+            case "/":
+                document.getElementById('search')?.focus()
+                break
+            case "c": {
+                const tracks = Array.from(video.textTracks)
+                if (!tracks.length) break
+                const showing = tracks.filter(v => v.mode == 'showing')
+                if (showing.length) {
+                    lastCaptionLanguage = showing[0].language
+                    showing.forEach(v => v.mode = 'disabled')
+                    oneAlert('Captions: Off')
+                } else {
+                    const track = tracks.find(v => v.language == lastCaptionLanguage) || tracks[0]
+                    track.mode = 'showing'
+                    let label
+                    try {
+                        label = languageNames.of(track.language)
+                    } catch {
+                        label = track.language
+                    }
+                    oneAlert('Captions: ' + label)
+                }
+                removeMenus()
+                break
+            }
             case "N":
                 toNext()
                 oneAlert('To: Next Track')
