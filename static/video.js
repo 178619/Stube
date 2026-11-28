@@ -109,6 +109,15 @@ const getSearchKey = (v) => {
     return v.toLowerCase().normalize('NFKC').split('').map((c)=>(!searchKeyTable_0.includes(c) ? (searchKeyTable_1[c] || c) : '')).join('').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split('').map((c)=>(searchKeyTable_1[c] || searchKeyTable_2[c] || c)).join('').trim().replace(/\s+/g, ' ')
 }
 
+const cueTag = (tag) => {
+    const m = tag.match(/^<(\/?)(c|i|b|u|v|ruby|rt|lang)((?:\.[^.\s>]*)*)(?:\s[^>]*)?>$/)
+    if (!m) return ''
+    if (m[1]) return '</' + m[2] + '>'
+    const classes = m[3].split('.').filter(n => /^[\w-]+$/.test(n))
+    if (m[2] == 'c' && classes.length == 1 && /^color[0-9A-Fa-f]{6}$/.test(classes[0])) return '<c style="color: #' + classes[0].slice(5) + ';">'
+    return classes.length ? '<' + m[2] + ' class="' + classes.join(' ') + '">' : '<' + m[2] + '>'
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const isMusic = location.pathname.startsWith('/m/')
     const miniAlert = (v) => {
@@ -754,10 +763,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (currentCueList.includes(cue)) return
                 const c = document.createElement('cue')
                 c.cue = cue
-                c.innerHTML = cue.text.replace(/\<c\..*?\>/g, v => {
-                    if (v.startsWith('<c.color') && v.length == 15) return '<c style="color:#' + v.slice(8, -1) + ';">'
-                    return '<c class="' + v.slice(3, -1) + '">'
-                })
+                c.innerHTML = cue.text.replace(/<[^>]*>?/g, cueTag)
                 if (cue.line == 'auto') {
                     c.style.bottom = '0.5lh'
                 } else if (cue.line) {
