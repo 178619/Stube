@@ -82,9 +82,25 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 	m, err := tag.ReadFrom(f)
 	if err != nil {
 		switch ext {
+		case "MP3":
+			title = name
+			format = tag.UnknownFormat
+			filetype = tag.MP3
+			mimeType = "audio/mpeg"
+			album = ""
+			comment = ""
+			mediaType = AUDIO
+		case "OGG":
+			title = name
+			format = tag.UnknownFormat
+			filetype = tag.OGG
+			mimeType = "audio/ogg"
+			album = ""
+			comment = ""
+			mediaType = AUDIO
 		case "WAV":
 			title = name
-			format = "WAVE"
+			format = tag.UnknownFormat
 			filetype = "WAV"
 			mimeType = "audio/wav"
 			album = ""
@@ -92,7 +108,7 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 			mediaType = AUDIO
 		case "WEBA":
 			title = name
-			format = ""
+			format = tag.UnknownFormat
 			filetype = "WEBA"
 			mimeType = "audio/webm"
 			album = ""
@@ -100,7 +116,7 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 			mediaType = AUDIO
 		case "WEBM":
 			title = name
-			format = ""
+			format = tag.UnknownFormat
 			filetype = "WEBM"
 			mimeType = "video/webm"
 			album = ""
@@ -120,11 +136,9 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 		switch filetype {
 		case "MP3":
 			mimeType = "audio/mpeg"
-		case "M4A", "M4B", "M4P":
-			mimeType = "audio/aac"
 		case "FLAC":
 			mimeType = "audio/flac"
-		case "OGG", "OGA", "OPUS":
+		case "OGG":
 			mimeType = "audio/ogg"
 		default:
 			mimeType = ""
@@ -133,6 +147,14 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 		if format == "MP4" {
 			mimeType = "video/mp4"
 			mediaType = VIDEO
+			if _, err = f.Seek(0, 0); err == nil {
+				if _, filetype, err = tag.Identify(f); err == nil {
+					if filetype == "M4A" || filetype == "M4B" || filetype == "M4P" {
+						mimeType = "audio/mp4"
+						mediaType = AUDIO
+					}
+				}
+			}
 		}
 		album = m.Album()
 		artist = m.Artist()
