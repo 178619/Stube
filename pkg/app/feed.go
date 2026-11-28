@@ -50,15 +50,18 @@ func buildFeed(a *App) {
 		if err != nil {
 			return
 		}
-		u.Path = path.Join(u.Path, "v", v.ID)
+		base := u.Path
+		u.Path = path.Join(base, "v", v.ID)
 		id := u.String()
+		u.Path = path.Join(base, "f", v.ID)
+		link := u.String()
 		f.Items = append(f.Items, &feeds.Item{
 			Id:          id,
 			Title:       v.Title,
 			Link:        &feeds.Link{Href: id},
 			Description: v.Description,
 			Enclosure: &feeds.Enclosure{
-				Url:    id,
+				Url:    link,
 				Length: strconv.FormatInt(v.Size, 10),
 				Type:   v.MIMEType,
 			},
