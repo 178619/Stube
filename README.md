@@ -9,7 +9,7 @@ Tube is a Golang project to build a self hosted "tube"-style video player for wa
 Some of the key features include:
 - Easy to add videos (just move a file into the folder)
 - No database (video info pulled from file metadata)
-- Can be used without JavaScript Enabled
+- No JavaScript required
 - Easy to customize CSS and HTML template
 - Automatically generates RSS feed (at `/feed.xml`)
 - Builtin Tor onion service support
@@ -29,13 +29,13 @@ This project is rather for myself but you are free to use it (if you ever wanted
 
 The biggest difference between the original project and this one is the video controls based on JavaScript. Although being JS-Free is great for both security and privacy, it makes controls rely on browser native controller which usually doesn't really provide a good user experience. Also it becomes pointless when you want to use it for a local video streaming server rather than for a public channel.
 
-Still, it will not use any third-party script or CDN, to maintain an isolated environment so it can prevent any leak of personal data. You also can still play videos without JavaScript. Turning off JavaScript will make you able to use browser native controls.
+Still, it will not use any third-party script or CDN, to maintain an isolated environment so it can prevent any leakage of personal data. You also can still play videos without JavaScript. Turning off JavaScript will make you able to use browser native controls.
 
 While Stube currently is just a fork repository that adds barely more than some Javascripts, its ultimate goal is to create a complete personal media streaming server while being light-weighted, portable and simple enough. You will be able to access all the media files you own in your Stube (in a million years).
 
 Supported File Formats:
 - Video
-    - MP4
+    - MP4*
     - OGG (OGV)
 - Audio 
     - MP3
@@ -47,6 +47,10 @@ Supported File Formats:
     - WEBM
 - Captions / Subtitles
     - VTT
+
+Note that tube (and Stube) relies on clients' media processing capabilities. If the codec is not available for the client, it simply won't play.
+
+Also, some formats not in the list might play just fine on some browsers if they do support it; e.g. MKV files can be played with Blink on numerous systems, while Intel/M1/M2 Safari cannot play AV1 MP4 files.
 
 All differences from the original work:
 - Has a video controller based on Javascript, for both pointers and keyboards. Enabled when Javascript is on.
@@ -76,7 +80,7 @@ Todo:
 
 ## From release
 
-1. Download [release](https://github.com/178619/tube/releases) for your platform
+1. Download [release](https://github.com/178619/Stube/releases) for your platform
 2. Extract zip archive
 3. Run `tube` executable to start server (this will output the URL for accessing from a browser)
 4. Move videos to `videos` directory
@@ -85,8 +89,8 @@ Todo:
 ## From source
 
 1. [Install Golang](https://golang.org/doc/install) if you don't already have it
-2. `go get github.com/wybiral/tube`
-3. `cd $GOPATH/src/github.com/wybiral/tube`
+2. `git clone https://github.com/178619/Stube.git`
+3. `cd Stube`
 4. `go run main.go` (this will output the URL for accessing from a browser)
-5. Move videos to `$GOPATH/src/github.com/wybiral/tube/videos`
+5. Move videos to `./videos` directory
 6. Open the URL from step 4 and enjoy!
