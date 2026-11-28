@@ -122,6 +122,22 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 			album = ""
 			comment = ""
 			mediaType = VIDEO
+		case "MKV":
+			title = name
+			format = tag.UnknownFormat
+			filetype = "MKV"
+			mimeType = "video/matroska"
+			album = ""
+			comment = ""
+			mediaType = VIDEO
+		case "MOV":
+			title = name
+			format = tag.UnknownFormat
+			filetype = "MOV"
+			mimeType = "video/quicktime"
+			album = ""
+			comment = ""
+			mediaType = VIDEO
 		default:
 			return nil, err
 		}
