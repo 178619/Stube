@@ -271,8 +271,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('#player > h2')[0].textContent = target.getAttribute('artist')
         document.querySelectorAll('#player > h2')[1].textContent = target.querySelector('h2')?.textContent
         if (!isMusic) document.querySelectorAll('#player > h2')[2].textContent = target.getAttribute('album')
-        document.querySelector('p.description').textContent = target.getAttribute('description')
-        document.querySelector('details.description > span').textContent = target.getAttribute('description')
         document.title = target.querySelector('h1').textContent + ' - Stube'
         video.poster = '/t/' + target.pathname.slice(3)
         if (isWebKit) video.style.backgroundImage = 'url(/t/' + target.pathname.slice(3) + ')'
@@ -292,8 +290,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 ]
             })
         }
+        document.querySelector('p.description').textContent = ''
+        document.querySelector('details.description > span').textContent = ''
         fetch('/n/' + target.pathname.slice(3)).then(data => data.json()).then(({status, data}) => {
             if (status != 'success') return
+            document.querySelector('p.description').textContent = data.description
+            document.querySelector('details.description > span').textContent = data.description
             video.querySelectorAll('track').forEach(track => track.remove())
             if (data.captions?.length) {
                 document.getElementById('captions').style.display = ''
