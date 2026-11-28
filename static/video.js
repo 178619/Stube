@@ -908,11 +908,13 @@ document.addEventListener('DOMContentLoaded', () => {
             } else toNext()
             // showMask()
         })
-        navigator.mediaSession.setActionHandler('enterpictureinpicture', () => {
-            if (document.pictureInPictureEnabled && !video.disablePictureInPicture) {
-                video.requestPictureInPicture().catch(() => {})
-            }
-        })
+        try {
+            navigator.mediaSession.setActionHandler('enterpictureinpicture', () => {
+                if (document.pictureInPictureEnabled && !video.disablePictureInPicture) {
+                    video.requestPictureInPicture().catch(() => {})
+                }
+            })
+        } catch {}
     }
     Array.from(document.querySelectorAll('#playlist > a')).forEach((v) => {
         v.addEventListener('click', (e) => {
