@@ -447,7 +447,7 @@ details.description {
 
 #mask > button {
     position: absolute;
-    background: rgba(255,255,255,0.5);
+    background: rgba(0,0,0,0.5);
     left: 0;
     top: 0;
     right: 0;
@@ -466,16 +466,14 @@ details.description {
     height: 80px;
     background-image: url('/static/icons/skip-previous.svg');
     background-size: 64px;
-    filter: invert(1);
     right: 384px;
 }
 
 #mask > button#center {
     width: 96px;
     height: 96px;
-    background-image: url('/static/icons/play-pause.svg');
+    background-image: url('/static/icons/play.svg');
     background-size: 80px;
-    filter: invert(1);
 }
 
 #mask > button#right {
@@ -483,7 +481,6 @@ details.description {
     height: 80px;
     background-image: url('/static/icons/skip-next.svg');
     background-size: 64px;
-    filter: invert(1);
     left: 384px;
 }
 
@@ -618,8 +615,7 @@ details.description {
 }
 
 #mask #control #play-pause {
-    background-image: url('/static/icons/play-pause.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/play.svg');
 }
 
 #mask #control #loop {
@@ -636,8 +632,7 @@ details.description {
 }
 
 #mask #control #volume-icon {
-    background-image: url('/static/icons/volume-high.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/volume-4.svg');
 }
 
 #mask #control #volume {
@@ -655,8 +650,7 @@ details.description {
 }
 
 #mask #control #playspeed {
-    background-image: url('/static/icons/speedometer.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/playspeed.svg');
 }
 
 #mask #control #embedlink {
@@ -670,7 +664,6 @@ details.description {
 
 #mask #control #filelink {
     background-image: url('/static/icons/download.svg');
-    filter: invert(1);
 }
 
 #mask #control #collapse {
@@ -680,8 +673,7 @@ details.description {
 }
 
 #mask #control #fullscreen {
-    background-image: url('/static/icons/fullscreen.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/fullscreen-enable.svg');
 }
 
 .fullscreen #mask #control {
@@ -691,7 +683,7 @@ details.description {
 }
 
 .fullscreen #mask #control #fullscreen {
-    background-image: url('/static/icons/fullscreen-exit.svg');
+    background-image: url('/static/icons/fullscreen-disable.svg');
 }
 
 .fullscreen #mask #control #seeker {
@@ -761,7 +753,7 @@ details.description {
     right: 8px;
     top: 8px;
     background: none;
-    background-image: url('/static/icons/window-close.svg');
+    background-image: url('/static/icons/close.svg');
     background-size: contain;
     filter: invert(1);
     cursor: pointer;

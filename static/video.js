@@ -833,12 +833,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById("volume").value = video.volume
         if (video.muted) {
             document.getElementById("volume-icon").style.backgroundImage = 'url(/static/icons/volume-off.svg)'
-        } else if (video.volume == 0) {
-            document.getElementById("volume-icon").style.backgroundImage = 'url(/static/icons/volume-low.svg)'
-        } else if (video.volume < 1/2) {
-            document.getElementById("volume-icon").style.backgroundImage = 'url(/static/icons/volume-medium.svg)'
         } else {
-            document.getElementById("volume-icon").style.backgroundImage = 'url(/static/icons/volume-high.svg)'
+            document.getElementById("volume-icon").style.backgroundImage = `url(/static/icons/volume-${Math.ceil(video.volume * 4)}.svg)`
         }
         oneAlert('Volume: ' + (video.muted ? 'Muted' : Math.floor(video.volume * 100) + '%'))
     }
