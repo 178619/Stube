@@ -704,7 +704,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('playspeed').style.display = ''
             document.getElementById('embedlink').style.display = ''
             document.getElementById('filelink').style.display = ''
-            document.getElementById("collapse").style.backgroundImage = 'url(/static/icons/tune.svg)'
+            document.getElementById("collapse").style.backgroundImage = 'url(/static/icons/menu-open.svg)'
         } else {
             document.getElementById('current').style.display = ''
             if (video.textTracks.length) document.getElementById('captions').style.display = 'block'
@@ -712,7 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('playspeed').style.display = 'block'
             document.getElementById('embedlink').style.display = 'block'
             document.getElementById('filelink').style.display = 'block'
-            document.getElementById("collapse").style.backgroundImage = 'url(/static/icons/tune-vertical.svg)'
+            document.getElementById("collapse").style.backgroundImage = 'url(/static/icons/menu-close.svg)'
         }
     })
     document.getElementById('fullscreen').addEventListener('click', (e) => {

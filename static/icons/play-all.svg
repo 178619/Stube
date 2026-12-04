@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -48 48 48">
+    <defs>
+        <filter id="blur" width="48" height="48">
+            <feOffset in="SourceGraphic" dx="0" dy="0" />
+            <feGaussianBlur stdDeviation="0.25" />
+        </filter>
+    </defs>
+    <path d="M 12-26 24-26 24-32 36-24 24-16 24-22 12-22" fill="#FFFFFF" />
+    <path d="M 12-40 21-34 21-29 12-29" fill="#FFFFFF" />
+    <path d="M 12-19 21-19 21-14 12-8" fill="#FFFFFF" />
+</svg>

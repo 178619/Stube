@@ -663,8 +663,7 @@ details.description {
 }
 
 #mask #control #collapse {
-    background-image: url('/static/icons/tune.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/menu-open.svg');
     display: none;
 }
 
@@ -1060,7 +1059,7 @@ nav > #range {
 }
 
 #player #listBar button#editPlaylist {
-    background-image: url(/static/icons/playlist-edit.svg);
+    background-image: url(/static/icons/playlist.svg);
 }
 
 #playlistNavigator {
@@ -1174,15 +1173,15 @@ nav > #range {
 }
 
 .button-clear {
-    background-image: url('/static/icons/delete-empty.svg')
+    background-image: url('/static/icons/delete.svg')
 }
 
 .button-create {
-    background-image: url('/static/icons/playlist-plus.svg')
+    background-image: url('/static/icons/playlist-create.svg')
 }
 
 .button-unfilter {
-    background-image: url('/static/icons/filter-remove.svg')
+    background-image: url('/static/icons/play-all.svg')
 }
 
 .button-close {
@@ -1190,11 +1189,11 @@ nav > #range {
 }
 
 .button-delete {
-    background-image: url('/static/icons/delete-forever.svg')
+    background-image: url('/static/icons/playlist-delete.svg')
 }
 
 .button-edit {
-    background-image: url('/static/icons/text-box-edit.svg')
+    background-image: url('/static/icons/rename.svg')
 }
 
 .button-add {
