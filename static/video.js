@@ -1016,7 +1016,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const listBar = document.createElement('div')
     listBar.id = 'listBar'
-    listBar.classList.add('invert-dark')
+    listBar.classList.add('invert-light')
     const likeButton = document.createElement('button')
     likeButton.id = 'like'
     likeButton.addEventListener('click', () => {

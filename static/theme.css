@@ -1052,11 +1052,11 @@ nav > #range {
 }
 
 #player #listBar button#like {
-    background-image: url(/static/icons/thumb-up.svg);
+    background-image: url(/static/icons/like.svg);
 }
 
 #player #listBar button#dislike {
-    background-image: url(/static/icons/thumb-down.svg);
+    background-image: url(/static/icons/dislike.svg);
 }
 
 #player #listBar button#editPlaylist {
@@ -1122,7 +1122,7 @@ nav > #range {
     margin-right: 4px;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
     #playlistNavigator button {
         filter: invert(1);
     }
@@ -1198,15 +1198,15 @@ nav > #range {
 }
 
 .button-add {
-    background-image: url('/static/icons/video-plus.svg')
+    background-image: url('/static/icons/add.svg')
 }
 
 .button-remove {
-    background-image: url('/static/icons/video-minus.svg')
+    background-image: url('/static/icons/remove.svg')
 }
 
 .button-play {
-    background-image: url('/static/icons/playlist-play.svg')
+    background-image: url('/static/icons/play.svg')
 }
 
 #dirview {
