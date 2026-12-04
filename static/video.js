@@ -522,7 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             musicLoopMode = null
             video.loop = false
-            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/repeat-off.svg)'
+            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/loop-off.svg)'
             oneAlert('Repeat: Off')
         } else if (musicLoopMode == 'repeat') {
             if (isMusic) Array.from(document.querySelectorAll('#playlist > a:not(.playing)')).map((v)=>[v, Math.random()]).sort(([v1, a1], [v2, a2])=>a1-a2).map(([v])=>v).forEach((v) => {
@@ -530,17 +530,17 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             musicLoopMode = 'random'
             video.loop = false
-            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/shuffle.svg)'
+            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/loop-random.svg)'
             oneAlert('Repeat: Random')
         } else if (!video.loop) {
             musicLoopMode = null
             video.loop = true
-            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/repeat-once.svg)'
+            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/loop-one.svg)'
             oneAlert('Repeat: One')
         } else {
             musicLoopMode = 'repeat'
             video.loop = false
-            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/repeat.svg)'
+            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/loop-on.svg)'
             oneAlert('Repeat: All')
         }
     })

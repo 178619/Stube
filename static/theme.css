@@ -447,7 +447,7 @@ details.description {
 
 #mask > button {
     position: absolute;
-    background: rgba(0,0,0,0.5);
+    background: none;
     left: 0;
     top: 0;
     right: 0;
@@ -456,16 +456,16 @@ details.description {
     border-radius: 50%;
     background-repeat: no-repeat;
     background-position: center;
-    opacity: 0.75;
+    opacity: 0.5;
     display: none;
     transition: background 250ms, width 250ms, height 250ms, transform 100ms, opacity 200ms ease-in-out;
 }
 
 #mask > button#left {
-    width: 80px;
-    height: 80px;
-    background-image: url('/static/icons/skip-previous.svg');
-    background-size: 64px;
+    width: 64px;
+    height: 64px;
+    background-image: url('/static/icons/previous.svg');
+    background-size: 48px;
     right: 384px;
 }
 
@@ -477,10 +477,10 @@ details.description {
 }
 
 #mask > button#right {
-    width: 80px;
-    height: 80px;
-    background-image: url('/static/icons/skip-next.svg');
-    background-size: 64px;
+    width: 64px;
+    height: 64px;
+    background-image: url('/static/icons/next.svg');
+    background-size: 48px;
     left: 384px;
 }
 
@@ -619,8 +619,7 @@ details.description {
 }
 
 #mask #control #loop {
-    background-image: url('/static/icons/repeat-off.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/loop-off.svg');
 }
 
 #mask #control #current {
@@ -640,13 +639,11 @@ details.description {
 }
 
 #mask #control #captions {
-    background-image: url('/static/icons/closed-caption.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/caption.svg');
 }
 
 #mask #control #screenshot {
-    background-image: url('/static/icons/camera.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/screenshot.svg');
 }
 
 #mask #control #playspeed {
@@ -654,8 +651,7 @@ details.description {
 }
 
 #mask #control #embedlink {
-    background-image: url('/static/icons/open-in-app.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/embed.svg');
 }
 
 #player.embed #embedlink {
@@ -755,7 +751,6 @@ details.description {
     background: none;
     background-image: url('/static/icons/close.svg');
     background-size: contain;
-    filter: invert(1);
     cursor: pointer;
 }
 
