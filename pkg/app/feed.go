@@ -19,12 +19,15 @@ func buildFeed(a *App) {
 		Title:       cfg.Title,
 		Link:        &feeds.Link{Href: cfg.Link},
 		Description: cfg.Description,
-		Author: &feeds.Author{
+		Author:      &feeds.Author{},
+		Created:     now,
+		Copyright:   cfg.Copyright,
+	}
+	if cfg.Author != nil {
+		f.Author = &feeds.Author{
 			Name:  cfg.Author.Name,
 			Email: cfg.Author.Email,
-		},
-		Created:   now,
-		Copyright: cfg.Copyright,
+		}
 	}
 	var externalURL string
 	if len(cfg.ExternalURL) > 0 {
@@ -38,9 +41,7 @@ func buildFeed(a *App) {
 	} else {
 		hostname, err := os.Hostname()
 		if err != nil {
-			host := a.Config.Server.Host
-			port := a.Config.Server.Port
-			externalURL = fmt.Sprintf("http://%s:%d", host, port)
+			externalURL = fmt.Sprintf("http://%s", a.Listener.Addr().String())
 		} else {
 			externalURL = fmt.Sprintf("http://%s", hostname)
 		}
@@ -65,10 +66,7 @@ func buildFeed(a *App) {
 				Length: strconv.FormatInt(v.Size, 10),
 				Type:   v.MIMEType,
 			},
-			Author: &feeds.Author{
-				Name:  cfg.Author.Name,
-				Email: cfg.Author.Email,
-			},
+			Author:  f.Author,
 			Created: v.Timestamp,
 		})
 	}

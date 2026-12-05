@@ -3,11 +3,12 @@ package app
 
 import (
 	"errors"
-	"fmt"
 	"html/template"
 	"log"
 	"net"
 	"net/http"
+	"path"
+	"path/filepath"
 
 	"github.com/178619/stube/pkg/media"
 	"github.com/178619/stube/pkg/onionkey"
@@ -93,7 +94,6 @@ func NewApp(cfg *Config) (*App, error) {
 func (a *App) Run() error {
 	if a.Tor != nil {
 		var err error
-		cs := a.Config.Server
 		key := a.Tor.OnionKey
 		if key == nil {
 			key, err = onionkey.GenerateKey()
@@ -106,7 +106,7 @@ func (a *App) Run() error {
 		if err != nil {
 			return err
 		}
-		onion.Ports[80] = fmt.Sprintf("%s:%d", cs.Host, cs.Port)
+		onion.Ports[80] = a.Listener.Addr().String()
 		err = a.Tor.Controller.AddOnion(onion)
 		if err != nil {
 			return errors.New("unable to start Tor onion service")
@@ -115,7 +115,7 @@ func (a *App) Run() error {
 	}
 	for _, pc := range a.Config.Library {
 		p := &media.Path{
-			Path:   pc.Path,
+			Path:   path.Clean(filepath.ToSlash(pc.Path)),
 			Prefix: pc.Prefix,
 		}
 		err := a.Library.AddPath(p)
@@ -127,9 +127,9 @@ func (a *App) Run() error {
 			return err
 		}
 	}
-	for path := range a.Library.Paths {
-		if err := a.Watcher.Add(path); err != nil {
-			log.Printf("watcher: %s %v", path, err)
+	for p := range a.Library.Paths {
+		if err := a.Watcher.Add(p); err != nil {
+			log.Printf("watcher: %s %v", p, err)
 		}
 	}
 	buildFeed(a)

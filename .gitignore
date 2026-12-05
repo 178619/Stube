@@ -1,4 +1,5 @@
-videos/*
-!videos/README.md
-build/bin
+/videos/*
+!/videos/README.md
+/build/bin
+/config.json
 .DS_Store

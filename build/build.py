@@ -31,15 +31,8 @@ def build(pkg, bin, env):
         return
 
     if pkg.endswith('.zip'):
-        with zipfile.ZipFile('bin/patch_' + pkg, mode='w') as f:
-            f.write('bin/' + bin, arcname=bin)
-            for filename in listdir('../static'):
-                f.write('../static/' + filename, 'static/' + filename)
-            for filename in listdir('../templates'):
-                f.write('../templates/' + filename, 'templates/' + filename)
         with zipfile.ZipFile('bin/' + pkg, mode='w') as z:
             z.write('bin/' + bin, bin)
-            z.write('../config.json', 'config.json')
             z.write('../README.md', 'README.md')
             z.write('../videos/README.md', 'videos/README.md')
             for filename in listdir('../static'):
@@ -47,13 +40,8 @@ def build(pkg, bin, env):
             for filename in listdir('../templates'):
                 z.write('../templates/' + filename, 'templates/' + filename)
     else:
-        with tarfile.open('bin/patch_' + pkg, mode='w:gz') as f:
-            f.add('bin/' + bin, arcname=bin)
-            f.add('../static', 'static')
-            f.add('../templates', 'templates')
         with tarfile.open('bin/' + pkg, mode='w:gz') as z:
             z.add('bin/' + bin, bin)
-            z.add('../config.json', 'config.json')
             z.add('../README.md', 'README.md')
             z.add('../videos/README.md', 'videos/README.md')
             z.add('../static', 'static')
