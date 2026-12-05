@@ -234,7 +234,7 @@ main {
     font-size: 80%;
     width: -moz-fit-content;
     width: fit-content;
-    transition: width 200ms;
+    transition: width 250ms;
     white-space: normal;
 }
 
@@ -456,16 +456,16 @@ details.description {
     border-radius: 50%;
     background-repeat: no-repeat;
     background-position: center;
+    background-size: 75%;
     opacity: 0.5;
     display: none;
-    transition: background 250ms, width 250ms, height 250ms, transform 100ms, opacity 200ms ease-in-out;
+    transition: background 125ms, transform 125ms, opacity 250ms ease-in-out;
 }
 
 #mask > button#left {
     width: 64px;
     height: 64px;
     background-image: url('/static/icons/previous.svg');
-    background-size: 48px;
     right: 384px;
 }
 
@@ -473,19 +473,17 @@ details.description {
     width: 96px;
     height: 96px;
     background-image: url('/static/icons/play.svg');
-    background-size: 80px;
 }
 
 #mask > button#right {
     width: 64px;
     height: 64px;
     background-image: url('/static/icons/next.svg');
-    background-size: 48px;
     left: 384px;
 }
 
 #mask > button:active {
-    transform: scale(0.875);
+    background-size: 62.5%;
 }
 
 #mask.shown > button {
@@ -503,7 +501,7 @@ details.description {
     display: none;
     justify-content: space-between;
     align-items: flex-end;
-    transition: opacity 200ms ease-in-out;
+    transition: opacity 250ms ease-in-out;
 }
 
 #mask.shown #control {
@@ -523,7 +521,7 @@ details.description {
     padding: 0;
     border: none;
     background: none;
-    transition: height 200ms ease-in-out;
+    transition: height 250ms ease-in-out;
     -webkit-appearance: none;
     appearance: none;
 }
@@ -542,7 +540,7 @@ details.description {
     opacity: 0;
     background: var(--main-color);
     border: none;
-    transition: opacity 200ms ease-in-out;
+    transition: opacity 250ms ease-in-out;
     cursor: pointer;
 }
 
@@ -569,7 +567,7 @@ details.description {
     opacity: 0;
     background: var(--main-color);
     border: none;
-    transition: opacity 200ms ease-in-out;
+    transition: opacity 250ms ease-in-out;
     -webkit-appearance: none;
     cursor: pointer;
     border-radius: 50%;
@@ -604,14 +602,15 @@ details.description {
     height: 32px;
     display: flex;
     background-color: transparent;
-    background-size: contain;
+    background-size: 100%;
     background-repeat: no-repeat;
-    transition: background 250ms, transform 100ms;
+    background-position: center;
+    transition: background 125ms;
     cursor: pointer;
 }
 
 #mask #control button:active {
-    transform: scale(0.875);
+    background-size: 87.5%;
 }
 
 #mask #control #play-pause {
@@ -837,19 +836,16 @@ details.description {
     #mask > button#left {
         width: 48px;
         height: 48px;
-        background-size: 36px;
         right: 192px;
     }
     #mask > button#right {
         width: 48px;
         height: 48px;
-        background-size: 36px;
         left: 192px;
     }
     #mask > button#center {
         width: 64px;
         height: 64px;
-        background-size: 48px;
     }
     #mask .minialert {
         font-size: 90%;
@@ -917,23 +913,6 @@ details.description {
 
 /* responsive width with shifted playlist */
 @media only screen and (max-width: 440px) {
-    #mask > button#left {
-        width: 48px;
-        height: 48px;
-        background-size: 36px;
-        right: 192px;
-    }
-    #mask > button#right {
-        width: 48px;
-        height: 48px;
-        background-size: 36px;
-        left: 192px;
-    }
-    #mask > button#center {
-        width: 64px;
-        height: 64px;
-        background-size: 48px;
-    }
     #homeview > a {
         border-radius: 0px;
     }
@@ -1029,14 +1008,14 @@ nav > #range {
 }
 
 #player #listBar button {
-    position: relative;
     width: 24px;
     height: 24px;
     display: flex;
     background-color: transparent;
-    background-size: contain;
+    background-size: 100%;
     background-repeat: no-repeat;
-    transition: opacity 250ms, transform 100ms;
+    background-position: center;
+    transition: opacity 250ms, background-size 125ms;
     cursor: pointer;
     margin-right: 12px;
     opacity: 0.5;
@@ -1047,7 +1026,7 @@ nav > #range {
 }
 
 #player #listBar button:active {
-    transform: scale(0.875);
+    background-size: 87.5%;
 }
 
 #player #listBar button#like {
@@ -1110,13 +1089,13 @@ nav > #range {
 }
 
 #playlistNavigator button {
-    position: relative;
     width: 24px;
     height: 24px;
     background-color: transparent;
-    background-size: contain;
+    background-size: 100%;
     background-repeat: no-repeat;
-    transition: opacity 250ms, transform 100ms;
+    background-position: center;
+    transition: opacity 250ms, background-size 125ms;
     cursor: pointer;
     margin-right: 4px;
 }
@@ -1128,20 +1107,7 @@ nav > #range {
 }
 
 #playlistNavigator button:active {
-    transform: scale(0.875);
-}
-
-#mask > button:active::after,
-#mask #control button:active::after,
-#player #listBar button:active::after,
-#playlistNavigator button:active::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    transform: scale(1.142857);
+    background-size: 87.5%;
 }
 
 #playlistNavigator #playlistNavigatorBar {
@@ -1152,6 +1118,10 @@ nav > #range {
 
 #playlistNavigator #playlistNavigatorBar h1 {
     font-weight: bold;
+}
+
+#playlistNavigator #playlistNavigatorBar > div {
+    display: flex;
 }
 
 #playlistNavigator #playlistNavigatorView > div {
