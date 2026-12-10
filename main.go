@@ -3,11 +3,38 @@ package main
 import (
 	"log"
 	"os"
+	"path/filepath"
+	"strings"
 
 	flag "github.com/spf13/pflag"
 
 	"github.com/178619/stube/pkg/app"
 )
+
+func chdirToExecutable() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	exe, err = filepath.EvalSymlinks(exe)
+	if err != nil {
+		return err
+	}
+	dir := filepath.ToSlash(filepath.Dir(exe))
+	tmp := os.TempDir()
+	gotmp := os.Getenv("GOTMPDIR")
+	if gotmp != "" {
+		tmp = gotmp
+	}
+	tmp, err = filepath.EvalSymlinks(tmp)
+	if err == nil {
+		tmp = filepath.ToSlash(tmp)
+		if dir == tmp || strings.HasPrefix(dir, tmp+"/") {
+			return nil
+		}
+	}
+	return os.Chdir(dir)
+}
 
 func main() {
 	var fConfig *string = flag.StringP("config", "c", "config.json", "Path to the config file")
@@ -15,6 +42,14 @@ func main() {
 	var fPort *int = flag.IntP("port", "p", 0, "Port number")
 	var fValidate *bool = flag.BoolP("validate", "C", false, "Validate config file (Create if not exist) then exit")
 	flag.Parse()
+	if flag.CommandLine.Changed("config") {
+		if abs, err := filepath.Abs(*fConfig); err == nil {
+			*fConfig = abs
+		}
+	}
+	if err := chdirToExecutable(); err != nil {
+		log.Fatal(err)
+	}
 	cfg := app.DefaultConfig()
 	err := cfg.ReadFile(*fConfig)
 	if (*fValidate || !flag.CommandLine.Changed("config")) && os.IsNotExist(err) {
