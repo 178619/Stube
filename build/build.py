@@ -8,15 +8,24 @@ import subprocess
 import zipfile
 import tarfile
 
+EXCLUDED_FILES = {
+    'desktop.ini',
+    'Thumbs.db',
+    '.DS_Store'
+}
+
 def listdir(a):
     t = []
     with os.scandir(a) as s:
         for x in s:
+            if x.name in EXCLUDED_FILES: continue
             if x.is_dir():
                 t += listdir(a+'/'+x.name)
             elif x.is_file():
                 t.append(a+'/'+x.name)
     return t
+
+fn = lambda x: None if os.path.basename(x.name) in EXCLUDED_FILES else x
 
 def build(pkg, bin, env):
     src = 'github.com/178619/stube'
@@ -31,7 +40,7 @@ def build(pkg, bin, env):
         return
 
     if pkg.endswith('.zip'):
-        with zipfile.ZipFile('bin/' + pkg, mode='w') as z:
+        with zipfile.ZipFile('bin/' + pkg, mode='w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             z.write('bin/' + bin, bin)
             z.write('../README.md', 'README.md')
             z.write('../videos/README.md', 'videos/README.md')
@@ -40,12 +49,12 @@ def build(pkg, bin, env):
             for filename in listdir('../templates'):
                 z.write('../templates/' + filename, 'templates/' + filename)
     else:
-        with tarfile.open('bin/' + pkg, mode='w:gz') as z:
+        with tarfile.open('bin/' + pkg, mode='w:gz', compresslevel=9) as z:
             z.add('bin/' + bin, bin)
             z.add('../README.md', 'README.md')
             z.add('../videos/README.md', 'videos/README.md')
-            z.add('../static', 'static')
-            z.add('../templates', 'templates')
+            z.add('../static', 'static', filter=fn)
+            z.add('../templates', 'templates', filter=fn)
 
     # cleanup executable
     os.remove('bin/' + bin)
