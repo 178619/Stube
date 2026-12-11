@@ -71,8 +71,8 @@ func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/v/%s", id)
 	playing, ok := a.Library.Videos[id]
 	if !ok {
-		w.WriteHeader(404)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(404)
 		a.Templates.ExecuteTemplate(w, "video.html", &struct {
 			Playing  *media.Video
 			Playlist media.Playlist
@@ -108,6 +108,7 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 	playing, ok := a.Library.Videos[id]
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(404)
 		a.Templates.ExecuteTemplate(w, "music.html", &struct {
 			Playing  *media.Video
 			Playlist media.Playlist
@@ -143,6 +144,7 @@ func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 	playing, ok := a.Library.Videos[id]
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(404)
 		a.Templates.ExecuteTemplate(w, "embed.html", &struct {
 			Playing  *media.Video
 			Captions map[string]*media.Caption
