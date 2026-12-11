@@ -20,7 +20,7 @@ type MediaData struct {
 	Disc        int              `json:"disc"`
 	Track       int              `json:"track"`
 	Description string           `json:"description"`
-	Modified    string           `json:"modified"`
+	Modified    int64            `json:"modified"`
 	Size        int64            `json:"size"`
 	MIMEType    string           `json:"mimeType"`
 	Captions    []CaptionSummary `json:"captions"`
@@ -367,7 +367,7 @@ func (a *App) infoHandler(w http.ResponseWriter, r *http.Request) {
 			Disc:        playing.Disc,
 			Track:       playing.Track,
 			Description: playing.Description,
-			Modified:    playing.Modified,
+			Modified:    playing.Timestamp.UnixMilli(),
 			Size:        playing.Size,
 			MIMEType:    playing.MIMEType,
 			Captions:    matchedCaptions,
