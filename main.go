@@ -21,16 +21,31 @@ func chdirToExecutable() error {
 		return err
 	}
 	dir := filepath.ToSlash(filepath.Dir(exe))
-	tmp := os.TempDir()
-	gotmp := os.Getenv("GOTMPDIR")
-	if gotmp != "" {
-		tmp = gotmp
+	tmp := os.Getenv("GOTMPDIR")
+	if tmp == "" {
+		tmp = os.TempDir()
 	}
 	tmp, err = filepath.EvalSymlinks(tmp)
 	if err == nil {
 		tmp = filepath.ToSlash(tmp)
 		if dir == tmp || strings.HasPrefix(dir, tmp+"/") {
 			return nil
+		}
+	}
+	tmp = os.Getenv("GOCACHE")
+	if tmp == "" {
+		tmp, err = os.UserCacheDir()
+		if err == nil {
+			tmp = filepath.Join(tmp, "go-build")
+		}
+	}
+	if err == nil {
+		tmp, err = filepath.EvalSymlinks(tmp)
+		if err == nil {
+			tmp = filepath.ToSlash(tmp)
+			if dir == tmp || strings.HasPrefix(dir, tmp+"/") {
+				return nil
+			}
 		}
 	}
 	return os.Chdir(dir)
