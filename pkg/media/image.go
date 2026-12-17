@@ -17,7 +17,7 @@ type Image struct {
 	FileName  string
 	FileType  string
 	MIMEType  string
-	Prefix    string
+	Parent    string
 }
 
 func ParseImage(p *Path, name string) (*Image, error) {
@@ -68,7 +68,7 @@ func ParseImage(p *Path, name string) (*Image, error) {
 		Timestamp: timestamp,
 		FileName:  name,
 		MIMEType:  mimeType,
-		Prefix:    p.Prefix,
+		Parent:    p.Prefix,
 	}
 	return v, nil
 }

@@ -18,7 +18,6 @@ type Caption struct {
 	FileType  string
 	Origin    string
 	SrcLang   string
-	Prefix    string
 }
 
 func ParseCaption(p *Path, name string) (*Caption, error) {
@@ -63,7 +62,6 @@ func ParseCaption(p *Path, name string) (*Caption, error) {
 		FileName:  name,
 		Origin:    name[:idx],
 		SrcLang:   ext,
-		Prefix:    p.Prefix,
 	}
 	return v, nil
 }

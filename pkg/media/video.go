@@ -28,7 +28,6 @@ type Video struct {
 	FileName    string
 	MIMEType    string
 	BaseName    string
-	Prefix      string
 }
 
 var replacer = strings.NewReplacer("#", "%23")
@@ -159,7 +158,6 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 		FileName:    name,
 		MIMEType:    mimeType,
 		BaseName:    basename,
-		Prefix:      p.Prefix,
 	}
 	// Add thumbnail (if exists)
 	if pic != nil {
