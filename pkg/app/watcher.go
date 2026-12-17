@@ -78,8 +78,8 @@ func handleAdd(a *App, fp string) {
 			log.Println("watcher:", err)
 			return
 		}
-		if err := a.Watcher.Add(p.Path); err != nil {
-			log.Println("watcher:", p.Path, err)
+		if err := a.Watcher.Add(p.Real); err != nil {
+			log.Println("watcher:", p.Real, err)
 		}
 		return
 	}

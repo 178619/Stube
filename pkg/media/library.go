@@ -47,10 +47,10 @@ func (lib *Library) GetChildren(vp string) []*Path {
 	defer lib.mu.RUnlock()
 	dirs := make([]*Path, 0)
 	for _, p := range lib.Paths {
-		if p.Prefix == vp || !strings.HasPrefix(p.Prefix, path.Clean(vp)+"/") && vp != "" {
+		if p.Virtual == vp || !strings.HasPrefix(p.Virtual, path.Clean(vp)+"/") && vp != "" {
 			continue
 		}
-		rest := strings.TrimPrefix(p.Prefix, vp)
+		rest := strings.TrimPrefix(p.Virtual, vp)
 		rest = strings.TrimPrefix(rest, "/")
 		if rest == "" || strings.Contains(rest, "/") {
 			continue
@@ -62,10 +62,10 @@ func (lib *Library) GetChildren(vp string) []*Path {
 
 func (lib *Library) addPath(p *Path) error {
 	// make sure new path doesn't collide with existing ones
-	if _, ok := lib.Paths[p.Path]; ok {
+	if _, ok := lib.Paths[p.Real]; ok {
 		return errors.New("media: duplicate library path")
 	}
-	lib.Paths[p.Path] = p
+	lib.Paths[p.Real] = p
 	return nil
 }
 
@@ -77,7 +77,7 @@ func (lib *Library) AddPath(p *Path) error {
 	if err != nil {
 		return err
 	}
-	log.Println("Added Path:", p.Path)
+	log.Println("Added Path:", p.Real)
 	return nil
 }
 
@@ -92,8 +92,8 @@ func (lib *Library) AddDir(fp string) (*Path, error) {
 		return nil, errors.New("media: path tree does not resolve")
 	}
 	p := &Path{
-		Path:      fp,
-		Prefix:    path.Join(parent.Prefix, path.Base(fp)),
+		Real:      fp,
+		Virtual:   path.Join(parent.Virtual, path.Base(fp)),
 		MediaType: DIRECTORY,
 		Base:      path.Base(fp),
 	}
@@ -113,9 +113,9 @@ func (lib *Library) RemovePath(fp string) error {
 	delete(lib.Paths, fp)
 	prefix := fp + "/"
 	for id, sp := range lib.Paths {
-		if strings.HasPrefix(sp.Path, prefix) {
+		if strings.HasPrefix(sp.Real, prefix) {
 			delete(lib.Paths, id)
-			delete(lib.Index, sp.Prefix)
+			delete(lib.Index, sp.Virtual)
 		}
 	}
 	for id, v := range lib.Videos {
@@ -133,21 +133,21 @@ func (lib *Library) RemovePath(fp string) error {
 			delete(lib.Captions, id)
 		}
 	}
-	log.Println("Removed:", p.Path)
+	log.Println("Removed:", p.Real)
 	return nil
 }
 
 // Import adds all valid videos from a given path.
 func (lib *Library) Import(p *Path) error {
-	files, err := os.ReadDir(p.Path)
+	files, err := os.ReadDir(p.Real)
 	if err != nil {
 		return err
 	}
 	for _, info := range files {
 		if info.IsDir() {
 			n := &Path{
-				Path:      path.Join(p.Path, info.Name()),
-				Prefix:    path.Join(p.Prefix, info.Name()),
+				Real:      path.Join(p.Real, info.Name()),
+				Virtual:   path.Join(p.Virtual, info.Name()),
 				MediaType: DIRECTORY,
 				Base:      info.Name(),
 			}
@@ -161,10 +161,10 @@ func (lib *Library) Import(p *Path) error {
 			}
 			continue
 		}
-		err = lib.Add(path.Join(p.Path, info.Name()))
+		err = lib.Add(path.Join(p.Real, info.Name()))
 		if err != nil {
 			// Ignore files that can't be parsed
-			log.Println("Ignored:", path.Join(p.Path, info.Name()))
+			log.Println("Ignored:", path.Join(p.Real, info.Name()))
 			continue
 		}
 	}
@@ -172,7 +172,7 @@ func (lib *Library) Import(p *Path) error {
 }
 
 func (lib *Library) parse(p *Path, base string, t MediaType) error {
-	if _, ok := lib.Index[path.Join(p.Prefix, base)]; ok {
+	if _, ok := lib.Index[path.Join(p.Virtual, base)]; ok {
 		return errors.New("media: duplicate library path")
 	}
 	switch t {
@@ -214,8 +214,8 @@ func (lib *Library) Add(fp string) error {
 	}
 	base := path.Base(fp)
 	np := &Path{
-		Path:      fp,
-		Prefix:    path.Join(p.Prefix, base),
+		Real:      fp,
+		Virtual:   path.Join(p.Virtual, base),
 		MediaType: t,
 		Base:      base,
 	}
@@ -228,7 +228,7 @@ func (lib *Library) Add(fp string) error {
 		delete(lib.Paths, fp)
 		return err
 	}
-	lib.Index[np.Prefix] = np
+	lib.Index[np.Virtual] = np
 	log.Println("Added:", fp)
 	return nil
 }
@@ -244,23 +244,23 @@ func (lib *Library) Remove(fp string) {
 	}
 	switch p.MediaType {
 	case CAPTION:
-		if v, ok := lib.Captions[p.Prefix]; ok {
-			delete(lib.Captions, p.Prefix)
+		if v, ok := lib.Captions[p.Virtual]; ok {
+			delete(lib.Captions, p.Virtual)
 			log.Println("Removed:", v.Path)
 		}
 	case IMAGE:
-		if v, ok := lib.Images[p.Prefix]; ok {
-			delete(lib.Images, p.Prefix)
+		if v, ok := lib.Images[p.Virtual]; ok {
+			delete(lib.Images, p.Virtual)
 			log.Println("Removed:", v.Path)
 		}
 	case AUDIO, VIDEO:
-		if v, ok := lib.Videos[p.Prefix]; ok {
-			delete(lib.Videos, p.Prefix)
+		if v, ok := lib.Videos[p.Virtual]; ok {
+			delete(lib.Videos, p.Virtual)
 			log.Println("Removed:", v.Path)
 		}
 	}
 	delete(lib.Paths, fp)
-	delete(lib.Index, p.Prefix)
+	delete(lib.Index, p.Virtual)
 }
 
 // Playlist returns a sorted Playlist of all videos.

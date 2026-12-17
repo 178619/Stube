@@ -196,7 +196,7 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", m.MIMEType)
 	}
 	w.Header().Set("Content-Disposition", "attachment; filename=\""+p.Base+"\"")
-	http.ServeFile(w, r, p.Path)
+	http.ServeFile(w, r, p.Real)
 }
 
 // HTTP handler for /t/id

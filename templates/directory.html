@@ -17,23 +17,23 @@
                 {{ end }}
                 {{ range $p := .Paths }}
                     {{ if eq $p.MediaType "DIRECTORY" }}
-                        <a href="/d/{{ $p.Prefix }}">
+                        <a href="/d/{{ $p.Virtual }}">
                             <img src="/static/icons/directory.svg" alt="DIRECTORY">
                             <h1>{{ $p.Base }}</h1>
                         </a>
                     {{ else if eq $p.MediaType "VIDEO" }}
-                        <a href="/v/{{ $p.Prefix }}">
+                        <a href="/v/{{ $p.Virtual }}">
                             <img src="/static/icons/video.svg" alt="VIDEO">
                             <h1>{{ $p.Base }}</h1>
-                            <h2><form action="/n/{{ $p.Prefix }}" method="get">
+                            <h2><form action="/n/{{ $p.Virtual }}" method="get">
                                 <input type="submit" value="metadata">
                             </form></h2>
                         </a>
                     {{ else if eq $p.MediaType "AUDIO" }}
-                        <a href="/v/{{ $p.Prefix }}">
+                        <a href="/v/{{ $p.Virtual }}">
                             <img src="/static/icons/audio.svg" alt="AUDIO">
                             <h1>{{ $p.Base }}</h1>
-                            <h2><form action="/n/{{ $p.Prefix }}" method="get">
+                            <h2><form action="/n/{{ $p.Virtual }}" method="get">
                                 <input type="submit" value="metadata">
                             </form></h2>
                         </a>
@@ -43,12 +43,12 @@
                             <h1>{{ $p.Base }}</h1>
                         </a>
                     {{ else if eq $p.MediaType "CAPTION" }}
-                        <a href="/f/{{ $p.Prefix }}">
+                        <a href="/f/{{ $p.Virtual }}">
                             <img src="/static/icons/caption.svg" alt="CAPTION">
                             <h1>{{ $p.Base }}</h1>
                         </a>
                     {{ else }}
-                        <a href="/f/{{ $p.Prefix }}">
+                        <a href="/f/{{ $p.Virtual }}">
                             <img src="/static/icons/unknown.svg" alt="{{ $p.MediaType }}">
                             <h1>{{ $p.Base }}</h1>
                         </a>

@@ -115,8 +115,8 @@ func (a *App) Run() error {
 	}
 	for _, pc := range a.Config.Library {
 		p := &media.Path{
-			Path:      path.Clean(filepath.ToSlash(pc.Path)),
-			Prefix:    pc.Prefix,
+			Real:      path.Clean(filepath.ToSlash(pc.Path)),
+			Virtual:   pc.Prefix,
 			MediaType: media.DIRECTORY,
 			Base:      pc.Prefix,
 		}
