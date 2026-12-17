@@ -43,18 +43,25 @@ type ErrorResponse struct {
 	} `json:"error"`
 }
 
+func (a *App) executeTemplate(w http.ResponseWriter, name string, data any) {
+	err := a.Templates.ExecuteTemplate(w, name, data)
+	if err != nil {
+		log.Println(err)
+	}
+}
+
 // HTTP handler for /
 func (a *App) indexHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.Templates.ExecuteTemplate(w, "index.html", &struct{}{})
+	a.executeTemplate(w, "index.html", &struct{}{})
 }
 
 // HTTP handler for /v
 func (a *App) homeHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/v")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.Templates.ExecuteTemplate(w, "home.html", &struct {
+	a.executeTemplate(w, "home.html", &struct {
 		Playlist media.Playlist
 	}{
 		Playlist: a.Library.Playlist(),
@@ -74,7 +81,7 @@ func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
-		a.Templates.ExecuteTemplate(w, "video.html", &struct {
+		a.executeTemplate(w, "video.html", &struct {
 			Playing  *media.Video
 			Playlist media.Playlist
 			Captions map[string]*media.Caption
@@ -86,7 +93,7 @@ func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.Templates.ExecuteTemplate(w, "video.html", &struct {
+	a.executeTemplate(w, "video.html", &struct {
 		Playing  *media.Video
 		Playlist media.Playlist
 		Captions map[string]*media.Caption
@@ -110,7 +117,7 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
-		a.Templates.ExecuteTemplate(w, "music.html", &struct {
+		a.executeTemplate(w, "music.html", &struct {
 			Playing  *media.Video
 			Playlist media.Playlist
 			Captions map[string]*media.Caption
@@ -122,7 +129,7 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.Templates.ExecuteTemplate(w, "music.html", &struct {
+	a.executeTemplate(w, "music.html", &struct {
 		Playing  *media.Video
 		Playlist media.Playlist
 		Captions map[string]*media.Caption
@@ -146,7 +153,7 @@ func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
-		a.Templates.ExecuteTemplate(w, "embed.html", &struct {
+		a.executeTemplate(w, "embed.html", &struct {
 			Playing  *media.Video
 			Captions map[string]*media.Caption
 		}{
@@ -156,7 +163,7 @@ func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.Templates.ExecuteTemplate(w, "embed.html", &struct {
+	a.executeTemplate(w, "embed.html", &struct {
 		Playing  *media.Video
 		Captions map[string]*media.Caption
 	}{
@@ -234,7 +241,7 @@ func (a *App) imageHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("/i/%s", prefix)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.Templates.ExecuteTemplate(w, "image.html", &struct {
+	a.executeTemplate(w, "image.html", &struct {
 		ImageList media.ImageList
 		Prefix    string
 	}{
@@ -275,7 +282,7 @@ func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.Templates.ExecuteTemplate(w, "directory.html", &struct {
+	a.executeTemplate(w, "directory.html", &struct {
 		Prefix       string
 		ParentPrefix string
 		Paths        []*media.Path
