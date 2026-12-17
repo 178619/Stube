@@ -115,10 +115,10 @@ func (a *App) Run() error {
 	}
 	for _, pc := range a.Config.Library {
 		p := &media.Path{
-			Real:      path.Clean(filepath.ToSlash(pc.Path)),
-			Virtual:   pc.Prefix,
-			MediaType: media.DIRECTORY,
-			Base:      pc.Prefix,
+			Real:     path.Clean(filepath.ToSlash(pc.Path)),
+			Virtual:  pc.Prefix,
+			FileType: media.DIR,
+			Base:     pc.Prefix,
 		}
 		err := a.Library.AddPath(p)
 		if err != nil {
@@ -130,7 +130,7 @@ func (a *App) Run() error {
 		}
 	}
 	for p, v := range a.Library.Paths {
-		if v.MediaType != media.DIRECTORY {
+		if v.FileType.MediaType != media.DIRECTORY {
 			continue
 		}
 		if err := a.Watcher.Add(p); err != nil {

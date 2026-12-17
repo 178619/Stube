@@ -8,6 +8,7 @@ import (
 )
 
 type MediaType string
+type MIMEType string
 
 const (
 	AUDIO     MediaType = "AUDIO"
@@ -20,73 +21,95 @@ const (
 	UNKNOWN   MediaType = ""
 )
 
+type FileType struct {
+	MediaType MediaType
+	MIMEType  MIMEType
+}
+
+var DIR = FileType{
+	MediaType: DIRECTORY,
+	MIMEType:  "inode/directory",
+}
+
+var EXTENSIONS = map[string]FileType{
+	"7Z":    {ARCHIVE, "application/x-7z-compressed"},
+	"APNG":  {IMAGE, "image/apng"},
+	"AVI":   {VIDEO, "video/x-msvideo"},
+	"BMP":   {IMAGE, "image/bmp"},
+	"CSS":   {DOCUMENT, "text/css"},
+	"DOC":   {MIMEType: "application/msword"},
+	"DOCX":  {ARCHIVE, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
+	"EPUB":  {ARCHIVE, "application/epub+zip"},
+	"FLAC":  {AUDIO, "audio/flac"},
+	"GIF":   {IMAGE, "image/gif"},
+	"GZ":    {ARCHIVE, "application/gzip"},
+	"HTM":   {DOCUMENT, "text/html"},
+	"HTML":  {DOCUMENT, "text/html"},
+	"ICO":   {IMAGE, "image/vnd.microsoft.icon"},
+	"JS":    {DOCUMENT, "text/javascript"},
+	"JSON":  {DOCUMENT, "application/json"},
+	"JPEG":  {IMAGE, "image/jpeg"},
+	"JPG":   {IMAGE, "image/jpeg"},
+	"LZH":   {ARCHIVE, "application/x-lzh-compressed"},
+	"M4A":   {AUDIO, "audio/mp4"},
+	"M4B":   {AUDIO, "audio/mp4"}, // audio/x-m4b
+	"M4P":   {AUDIO, "audio/mp4"}, // audio/x-m4p
+	"M4V":   {VIDEO, "video/mp4"}, // video/x-m4v
+	"MKV":   {VIDEO, "video/matroska"},
+	"MOV":   {VIDEO, "video/quicktime"},
+	"MP3":   {AUDIO, "audio/mpeg"},
+	"MP4":   {VIDEO, "video/mp4"},
+	"ODP":   {ARCHIVE, "application/vnd.oasis.opendocument.presentation"},
+	"ODS":   {ARCHIVE, "application/vnd.oasis.opendocument.spreadsheet"},
+	"ODT":   {ARCHIVE, "application/vnd.oasis.opendocument.text"},
+	"OGA":   {AUDIO, "audio/ogg"},
+	"OGG":   {VIDEO, "audio/ogg"}, // ambiguous
+	"OGV":   {VIDEO, "video/ogg"},
+	"OPUS":  {AUDIO, "audio/ogg"},
+	"OTF":   {MIMEType: "font/otf"},
+	"PDF":   {DOCUMENT, "application/pdf"},
+	"PNG":   {IMAGE, "image/png"},
+	"PPT":   {MIMEType: "application/vnd.ms-powerpoint"},
+	"PPTX":  {ARCHIVE, "application/vnd.openxmlformats-officedocument.presentationml.presentation"},
+	"RAR":   {ARCHIVE, "application/vnd.rar"},
+	"SVG":   {IMAGE, "image/svg+xml"},
+	"TAR":   {ARCHIVE, "application/x-tar"},
+	"TGZ":   {ARCHIVE, "application/gzip"},
+	"TIF":   {IMAGE, "image/tiff"},
+	"TIFF":  {IMAGE, "image/tiff"},
+	"TTF":   {MIMEType: "font/ttf"},
+	"TXT":   {DOCUMENT, "text/plain"},
+	"VTT":   {CAPTION, "text/vtt"},
+	"WASM":  {MIMEType: "application/wasm"},
+	"WAV":   {AUDIO, "audio/wav"},
+	"WAVE":  {AUDIO, "audio/wav"},
+	"WEBA":  {AUDIO, "audio/webm"},
+	"WEBM":  {VIDEO, "video/webm"}, // ambiguous
+	"WEBP":  {IMAGE, "image/webp"},
+	"WOFF":  {MIMEType: "font/woff"},
+	"WOFF2": {MIMEType: "font/woff2"},
+	"XLS":   {MIMEType: "application/vnd.ms-excel"},
+	"XLSX":  {ARCHIVE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
+	"ZIP":   {ARCHIVE, "application/zip"},
+}
+
 type FileSignature struct {
-	Name      string
-	Type      MediaType
+	FileType  FileType
 	Signature []byte
 }
 
 var SIGNATURES = []FileSignature{
-	{
-		Name:      "PNG",
-		Type:      IMAGE,
-		Signature: []byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A},
-	},
-	{
-		Name:      "JPEG",
-		Type:      IMAGE,
-		Signature: []byte{0xFF, 0xD8, 0xFF},
-	},
-	{
-		Name:      "GIF",
-		Type:      IMAGE,
-		Signature: []byte{0x47, 0x49, 0x46, 0x38, 0x37, 0x61},
-	},
-	{
-		Name:      "GIF",
-		Type:      IMAGE,
-		Signature: []byte{0x47, 0x49, 0x46, 0x38, 0x39, 0x61},
-	},
-	{
-		Name:      "MP4",
-		Type:      VIDEO,
-		Signature: []byte{0x00, 0x00, 0x00, 0x00, 0x66, 0x74, 0x79, 0x70},
-	},
-	{
-		Name:      "MATROSKA", // MKV / WebM
-		Type:      VIDEO,
-		Signature: []byte{0x1A, 0x45, 0xDF, 0xA3},
-	},
-	{
-		Name:      "MP3", // ID3v2
-		Type:      AUDIO,
-		Signature: []byte{0x49, 0x44, 0x33},
-	},
-	{
-		Name:      "FLAC",
-		Type:      AUDIO,
-		Signature: []byte{0x66, 0x4C, 0x61, 0x43},
-	},
-	{
-		Name:      "VTT",
-		Type:      CAPTION,
-		Signature: []byte{0x57, 0x45, 0x42, 0x56, 0x54, 0x54},
-	},
-	{
-		Name:      "PDF",
-		Type:      DOCUMENT,
-		Signature: []byte{0x25, 0x50, 0x44, 0x46, 0x2D},
-	},
-	{
-		Name:      "ZIP",
-		Type:      ARCHIVE,
-		Signature: []byte{0x50, 0x4B, 0x03, 0x04},
-	},
-	{
-		Name:      "RIFF", // WAVE / AVI / WebP
-		Type:      UNKNOWN,
-		Signature: []byte{0x52, 0x49, 0x46, 0x46},
-	},
+	{EXTENSIONS["PNG"], []byte{0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A}},
+	{EXTENSIONS["JPEG"], []byte{0xFF, 0xD8, 0xFF}},
+	{EXTENSIONS["GIF"], []byte{0x47, 0x49, 0x46, 0x38, 0x37, 0x61}},
+	{EXTENSIONS["GIF"], []byte{0x47, 0x49, 0x46, 0x38, 0x39, 0x61}},
+	{EXTENSIONS["MP4"], []byte{0x00, 0x00, 0x00, 0x00, 0x66, 0x74, 0x79, 0x70}},
+	{EXTENSIONS["MKV"], []byte{0x1A, 0x45, 0xDF, 0xA3}}, // MKV / WebM
+	{EXTENSIONS["MP3"], []byte{0x49, 0x44, 0x33}},       // ID3v2
+	{EXTENSIONS["FLAC"], []byte{0x66, 0x4C, 0x61, 0x43}},
+	{EXTENSIONS["VTT"], []byte{0x57, 0x45, 0x42, 0x56, 0x54, 0x54}},
+	{EXTENSIONS["PDF"], []byte{0x25, 0x50, 0x44, 0x46, 0x2D}},
+	{EXTENSIONS["ZIP"], []byte{0x50, 0x4B, 0x03, 0x04}}, // ambiguous
 }
 
 func read(fp string, n uint64) ([]byte, error) {
@@ -115,46 +138,22 @@ func match(b []byte, s []byte) bool {
 	return true
 }
 
-// Type returns MediaType from a given file path.
-func Type(fp string) (MediaType, error) {
-	n := path.Base(fp)
+// getFileType returns FileType from a given file path.
+func getFileType(fp string) FileType {
+	name := path.Base(fp)
+	idx := strings.LastIndex(name, ".")
+	if idx != -1 {
+		if e, ok := EXTENSIONS[strings.ToUpper(name[idx+1:])]; ok {
+			return e
+		}
+	}
 	b, err := read(fp, 8)
-	if err == io.ErrUnexpectedEOF || err == io.EOF {
-	} else if err != nil {
-		return UNKNOWN, err
-	} else {
+	if err == nil {
 		for i := range SIGNATURES {
 			if match(b, SIGNATURES[i].Signature) {
-				if SIGNATURES[i].Type != UNKNOWN {
-					return SIGNATURES[i].Type, nil
-				}
-				break
+				return SIGNATURES[i].FileType
 			}
 		}
 	}
-	idx := strings.LastIndex(n, ".")
-	if idx == -1 {
-		return UNKNOWN, nil
-	}
-	switch strings.ToUpper(n[idx+1:]) {
-	case "VTT":
-		return CAPTION, nil
-	case "PNG", "BMP", "GIF", "WEBP", "JPG", "JPEG", "ICO", "SVG", "TIFF", "TIF":
-		return IMAGE, nil
-	case "MP4", "MKV", "AVI", "MOV", "OGV", "M4V":
-		return VIDEO, nil
-	case "MP3", "WAV", "WAVE", "FLAC", "OGA", "M4A", "M4B", "M4P", "OPUS", "DSF", "WEBA":
-		return AUDIO, nil
-	case "OGG":
-		return AUDIO, nil
-	case "WEBM":
-		return VIDEO, nil
-	case "PDF", "HTM", "HTML", "TXT":
-		return DOCUMENT, nil
-	case "ZIP", "7Z", "TAR", "TGZ", "TXZ", "RAR", "LZH":
-		return ARCHIVE, nil
-	case "EPUB", "DOCX", "PPTX", "XLSX", "ODT", "ODP", "ODS":
-		return ARCHIVE, nil
-	}
-	return UNKNOWN, nil
+	return FileType{}
 }

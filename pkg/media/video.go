@@ -70,6 +70,9 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 	var artist string = ""
 	m, err := tag.ReadFrom(f)
 	if err != nil {
+		if t, ok := EXTENSIONS[ext]; ok {
+			mimeType = string(t.MIMEType)
+		}
 		switch ext {
 		case "MP3":
 			title = name

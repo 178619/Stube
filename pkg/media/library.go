@@ -88,14 +88,14 @@ func (lib *Library) AddDir(fp string) (*Path, error) {
 	lib.mu.RUnlock()
 	if !ok {
 		return nil, errors.New("media: path not found")
-	} else if parent.MediaType != DIRECTORY {
+	} else if parent.FileType.MediaType != DIRECTORY {
 		return nil, errors.New("media: path tree does not resolve")
 	}
 	p := &Path{
-		Real:      fp,
-		Virtual:   path.Join(parent.Virtual, path.Base(fp)),
-		MediaType: DIRECTORY,
-		Base:      path.Base(fp),
+		Real:     fp,
+		Virtual:  path.Join(parent.Virtual, path.Base(fp)),
+		FileType: DIR,
+		Base:     path.Base(fp),
 	}
 	if err := lib.AddPath(p); err != nil {
 		return nil, err
@@ -146,10 +146,10 @@ func (lib *Library) Import(p *Path) error {
 	for _, info := range files {
 		if info.IsDir() {
 			n := &Path{
-				Real:      path.Join(p.Real, info.Name()),
-				Virtual:   path.Join(p.Virtual, info.Name()),
-				MediaType: DIRECTORY,
-				Base:      info.Name(),
+				Real:     path.Join(p.Real, info.Name()),
+				Virtual:  path.Join(p.Virtual, info.Name()),
+				FileType: DIR,
+				Base:     info.Name(),
 			}
 			err := lib.AddPath(n)
 			if err != nil {
@@ -208,22 +208,19 @@ func (lib *Library) Add(fp string) error {
 	if !ok {
 		return errors.New("media: path not found")
 	}
-	t, err := Type(fp)
-	if err != nil {
-		return err
-	}
+	t := getFileType(fp)
 	base := path.Base(fp)
 	np := &Path{
-		Real:      fp,
-		Virtual:   path.Join(p.Virtual, base),
-		MediaType: t,
-		Base:      base,
+		Real:     fp,
+		Virtual:  path.Join(p.Virtual, base),
+		FileType: t,
+		Base:     base,
 	}
-	err = lib.addPath(np)
+	err := lib.addPath(np)
 	if err != nil {
 		return err
 	}
-	err = lib.parse(p, base, t)
+	err = lib.parse(p, base, t.MediaType)
 	if err != nil {
 		delete(lib.Paths, fp)
 		return err
@@ -242,7 +239,7 @@ func (lib *Library) Remove(fp string) {
 	if !ok {
 		return
 	}
-	switch p.MediaType {
+	switch p.FileType.MediaType {
 	case CAPTION:
 		if v, ok := lib.Captions[p.Virtual]; ok {
 			delete(lib.Captions, p.Virtual)

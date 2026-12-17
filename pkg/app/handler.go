@@ -186,23 +186,8 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 		return
 	}
-	switch p.MediaType {
-	case media.CAPTION:
-		w.Header().Set("Content-Type", "text/vtt")
-	case media.IMAGE:
-		m, ok := a.Library.Images[id]
-		if !ok {
-			w.WriteHeader(404)
-			return
-		}
-		w.Header().Set("Content-Type", m.MIMEType)
-	case media.VIDEO, media.AUDIO:
-		m, ok := a.Library.Videos[id]
-		if !ok {
-			w.WriteHeader(404)
-			return
-		}
-		w.Header().Set("Content-Type", m.MIMEType)
+	if p.FileType.MIMEType != "" {
+		w.Header().Set("Content-Type", string(p.FileType.MIMEType))
 	}
 	w.Header().Set("Content-Disposition", "attachment; filename=\""+p.Base+"\"")
 	http.ServeFile(w, r, p.Real)
@@ -261,11 +246,11 @@ func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
 
 	dirs := a.Library.GetChildren(prefix)
 	sort.Slice(dirs, func(i, j int) bool {
-		if dirs[i].MediaType != dirs[j].MediaType {
-			if dirs[i].MediaType == media.DIRECTORY {
+		if dirs[i].FileType.MediaType != dirs[j].FileType.MediaType {
+			if dirs[i].FileType.MediaType == media.DIRECTORY {
 				return true
 			}
-			if dirs[j].MediaType == media.DIRECTORY {
+			if dirs[j].FileType.MediaType == media.DIRECTORY {
 				return false
 			}
 			// return dirs[i].MediaType < dirs[j].MediaType
