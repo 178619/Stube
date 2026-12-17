@@ -46,12 +46,14 @@ type ErrorResponse struct {
 // HTTP handler for /
 func (a *App) indexHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/")
-	http.Redirect(w, r, "/v", 302)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	a.Templates.ExecuteTemplate(w, "index.html", &struct{}{})
 }
 
 // HTTP handler for /v
 func (a *App) homeHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/v")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	a.Templates.ExecuteTemplate(w, "home.html", &struct {
 		Playlist media.Playlist
 	}{
