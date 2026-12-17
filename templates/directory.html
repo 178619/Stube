@@ -11,32 +11,48 @@
             <div id="dirview">
                 {{ if $prefix }}
                     <a href="/d/{{ .ParentPrefix }}">
+                        <img src="/static/icons/directory.svg" alt="DIRECTORY">
                         <h1>..</h1>
                     </a>
                 {{ end }}
-                {{ range $d := .Dirs }}
-                    <a href="/d/{{ $d.Prefix }}">
-                        <h1>{{ $d.Prefix }}</h1>
-                    </a>
-                {{ end }}
-                {{ range $v := .Videos }}
-                    <a href="/v/{{ $v.Ref }}">
-                        <h1>{{ $v.FileName }}</h1>
-                        <h2><form action="/n/{{ $v.Ref }}" method="get">
-                            <input type="submit" value="metadata">
-                        </form></h2>
-                    </a>
-                {{ end }}
-                {{ range $i := .Images }}
-                    <a href="/i/{{ $i.Prefix }}">
-                        <h1>{{ $i.FileName }}</h1>
-                        <h2>{{ $i.Modified }} ∙ {{ $i.Size }}B</h2>
-                    </a>
-                {{ end }}
-                {{ range $f := .Captions }}
-                    <a href="/f/{{ $f.Ref }}">
-                        <h1>{{ $f.FileName }}</h1>
-                    </a>
+                {{ range $p := .Paths }}
+                    {{ if eq $p.MediaType "DIRECTORY" }}
+                        <a href="/d/{{ $p.Prefix }}">
+                            <img src="/static/icons/directory.svg" alt="DIRECTORY">
+                            <h1>{{ $p.Base }}</h1>
+                        </a>
+                    {{ else if eq $p.MediaType "VIDEO" }}
+                        <a href="/v/{{ $p.Prefix }}">
+                            <img src="/static/icons/video.svg" alt="VIDEO">
+                            <h1>{{ $p.Base }}</h1>
+                            <h2><form action="/n/{{ $p.Prefix }}" method="get">
+                                <input type="submit" value="metadata">
+                            </form></h2>
+                        </a>
+                    {{ else if eq $p.MediaType "AUDIO" }}
+                        <a href="/v/{{ $p.Prefix }}">
+                            <img src="/static/icons/audio.svg" alt="AUDIO">
+                            <h1>{{ $p.Base }}</h1>
+                            <h2><form action="/n/{{ $p.Prefix }}" method="get">
+                                <input type="submit" value="metadata">
+                            </form></h2>
+                        </a>
+                    {{ else if eq $p.MediaType "IMAGE" }}
+                        <a href="/i/{{ $prefix }}">
+                            <img src="/static/icons/image.svg" alt="IMAGE">
+                            <h1>{{ $p.Base }}</h1>
+                        </a>
+                    {{ else if eq $p.MediaType "CAPTION" }}
+                        <a href="/f/{{ $p.Prefix }}">
+                            <img src="/static/icons/caption.svg" alt="CAPTION">
+                            <h1>{{ $p.Base }}</h1>
+                        </a>
+                    {{ else }}
+                        <a href="/f/{{ $p.Prefix }}">
+                            <img src="/static/icons/unknown.svg" alt="{{ $p.MediaType }}">
+                            <h1>{{ $p.Base }}</h1>
+                        </a>
+                    {{ end }}
                 {{ end }}
             </div>
         </main>

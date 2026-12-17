@@ -1201,14 +1201,20 @@ nav > #range {
     color: var(--playlist-hover-color);
 }
 
+#dirview > a > img {
+    height: 32px;
+    width: auto;
+}
+
 #dirview h1 {
     overflow-x: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+    flex: 1;
+    margin: 0 12px;
 }
 
 #dirview h2 {
-    margin-left: 12px;
     color: var(--date-color);
     font-size: 90%;
     white-space: nowrap;

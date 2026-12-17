@@ -9,13 +9,6 @@ import (
 	"github.com/dhowden/tag"
 )
 
-type MediaType string
-
-const (
-	AUDIO MediaType = "AUDIO"
-	VIDEO MediaType = "VIDEO"
-)
-
 // Video represents metadata for a single video.
 type Video struct {
 	ID          string
@@ -28,15 +21,12 @@ type Video struct {
 	Description string
 	Thumb       []byte
 	ThumbType   string
+	Timestamp   time.Time
 	Modified    string
 	Size        int64
 	Path        string
-	Timestamp   time.Time
 	FileName    string
-	Format      tag.Format
-	FileType    tag.FileType
 	MIMEType    string
-	MediaType   MediaType
 	BaseName    string
 	Prefix      string
 }
@@ -64,80 +54,59 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 		id = path.Join(p.Prefix, name)
 	}
 	ref := replacer.Replace(id)
-	idx := strings.LastIndex(name, ".") + 1
+	idx := strings.LastIndex(name, ".")
 	var ext string
-	if idx == 0 {
+	var basename string
+	if idx == -1 {
 		ext = name
+		basename = name
 	} else {
-		ext = strings.ToUpper(name[idx:])
+		ext = strings.ToUpper(name[idx+1:])
+		basename = name[:idx]
 	}
 	var disc int = 0
 	var track int = 0
 	var title, mimeType, album, comment string
-	var format tag.Format
-	var filetype tag.FileType
 	var pic *tag.Picture
 	var artist string = ""
-	var mediaType MediaType
 	m, err := tag.ReadFrom(f)
 	if err != nil {
 		switch ext {
 		case "MP3":
 			title = name
-			format = tag.UnknownFormat
-			filetype = tag.MP3
 			mimeType = "audio/mpeg"
 			album = ""
 			comment = ""
-			mediaType = AUDIO
 		case "OGG":
 			title = name
-			format = tag.UnknownFormat
-			filetype = tag.OGG
 			mimeType = "audio/ogg"
 			album = ""
 			comment = ""
-			mediaType = AUDIO
 		case "WAV":
 			title = name
-			format = tag.UnknownFormat
-			filetype = "WAV"
 			mimeType = "audio/wav"
 			album = ""
 			comment = ""
-			mediaType = AUDIO
 		case "WEBA":
 			title = name
-			format = tag.UnknownFormat
-			filetype = "WEBA"
 			mimeType = "audio/webm"
 			album = ""
 			comment = ""
-			mediaType = AUDIO
 		case "WEBM":
 			title = name
-			format = tag.UnknownFormat
-			filetype = "WEBM"
 			mimeType = "video/webm"
 			album = ""
 			comment = ""
-			mediaType = VIDEO
 		case "MKV":
 			title = name
-			format = tag.UnknownFormat
-			filetype = "MKV"
 			mimeType = "video/matroska"
 			album = ""
 			comment = ""
-			mediaType = VIDEO
 		case "MOV":
 			title = name
-			format = tag.UnknownFormat
-			filetype = "MOV"
 			mimeType = "video/quicktime"
 			album = ""
 			comment = ""
-			mediaType = VIDEO
 		default:
 			return nil, err
 		}
@@ -147,27 +116,22 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 		if title == "" {
 			title = name
 		}
-		format = m.Format()
-		filetype = m.FileType()
-		switch filetype {
-		case "MP3":
+		switch m.FileType() {
+		case tag.MP3:
 			mimeType = "audio/mpeg"
-		case "FLAC":
+		case tag.FLAC:
 			mimeType = "audio/flac"
-		case "OGG":
+		case tag.OGG:
 			mimeType = "audio/ogg"
 		default:
 			mimeType = ""
 		}
-		mediaType = AUDIO
-		if format == "MP4" {
+		if m.Format() == tag.MP4 {
 			mimeType = "video/mp4"
-			mediaType = VIDEO
 			if _, err = f.Seek(0, 0); err == nil {
-				if _, filetype, err = tag.Identify(f); err == nil {
-					if filetype == "M4A" || filetype == "M4B" || filetype == "M4P" {
+				if _, filetype, err := tag.Identify(f); err == nil {
+					if filetype == tag.M4A || filetype == tag.M4B || filetype == tag.M4P {
 						mimeType = "audio/mp4"
-						mediaType = AUDIO
 					}
 				}
 			}
@@ -188,16 +152,13 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 		Disc:        disc,
 		Track:       track,
 		Description: comment,
+		Timestamp:   timestamp,
 		Modified:    modified,
 		Size:        size,
 		Path:        pth,
-		Timestamp:   timestamp,
 		FileName:    name,
-		Format:      format,
-		FileType:    filetype,
 		MIMEType:    mimeType,
-		MediaType:   mediaType,
-		BaseName:    name[:idx-1],
+		BaseName:    basename,
 		Prefix:      p.Prefix,
 	}
 	// Add thumbnail (if exists)

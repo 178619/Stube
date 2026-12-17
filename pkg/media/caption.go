@@ -42,13 +42,16 @@ func ParseCaption(p *Path, name string) (*Caption, error) {
 	}
 	ref := replacer.Replace(id)
 	idx := strings.LastIndex(name, ".")
-	idx = strings.LastIndex(name[:idx], ".")
 	var ext string
 	if idx == -1 {
-		idx = strings.LastIndex(name, ".")
-		ext = ""
+		idx = len(name)
 	} else {
-		ext = name[idx+1 : strings.LastIndex(name, ".")]
+		idx = strings.LastIndex(name[:idx], ".")
+		if idx == -1 {
+			idx = strings.LastIndex(name, ".")
+		} else {
+			ext = name[idx+1 : strings.LastIndex(name, ".")]
+		}
 	}
 	v := &Caption{
 		ID:        id,

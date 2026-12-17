@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"path"
 	"sort"
-	"strings"
 
 	"github.com/178619/stube/pkg/media"
 	"github.com/gorilla/mux"
@@ -173,41 +172,31 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/f/%s", id)
-	switch strings.ToUpper(id)[strings.LastIndex(id, ".")+1:] {
-	case "VTT":
-		m, ok := a.Library.Captions[id]
-		if !ok {
-			w.WriteHeader(404)
-			return
-		}
-		name := m.FileName
-		disposition := "attachment; filename=\"" + name + "\""
-		w.Header().Set("Content-Disposition", disposition)
+	p, err := a.Library.GetPath(id)
+	if err != nil {
+		w.WriteHeader(404)
+		return
+	}
+	switch p.MediaType {
+	case media.CAPTION:
 		w.Header().Set("Content-Type", "text/vtt")
-		http.ServeFile(w, r, m.Path)
-	case "PNG", "BMP", "GIF", "WEBP", "JPG", "JPEG":
+	case media.IMAGE:
 		m, ok := a.Library.Images[id]
 		if !ok {
 			w.WriteHeader(404)
 			return
 		}
-		name := m.FileName
-		disposition := "attachment; filename=\"" + name + "\""
-		w.Header().Set("Content-Disposition", disposition)
 		w.Header().Set("Content-Type", m.MIMEType)
-		http.ServeFile(w, r, m.Path)
-	default:
+	case media.VIDEO, media.AUDIO:
 		m, ok := a.Library.Videos[id]
 		if !ok {
 			w.WriteHeader(404)
 			return
 		}
-		name := m.FileName
-		disposition := "attachment; filename=\"" + name + "\""
-		w.Header().Set("Content-Disposition", disposition)
 		w.Header().Set("Content-Type", m.MIMEType)
-		http.ServeFile(w, r, m.Path)
 	}
+	w.Header().Set("Content-Disposition", "attachment; filename=\""+p.Base+"\"")
+	http.ServeFile(w, r, p.Path)
 }
 
 // HTTP handler for /t/id
@@ -261,43 +250,8 @@ func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("/d/%s", prefix)
 
-	dirs := make([]*media.Path, 0)
-	for _, p := range a.Library.Paths {
-		if p.Prefix == prefix || !strings.HasPrefix(p.Prefix, prefix) {
-			continue
-		}
-		rest := strings.TrimPrefix(p.Prefix, prefix)
-		rest = strings.TrimPrefix(rest, "/")
-		if rest == "" || strings.Contains(rest, "/") {
-			continue
-		}
-		dirs = append(dirs, p)
-	}
+	dirs := a.Library.GetChildren(prefix)
 	sort.Slice(dirs, func(i, j int) bool { return dirs[i].Prefix < dirs[j].Prefix })
-
-	videos := make(media.Playlist, 0)
-	for _, v := range a.Library.Videos {
-		if v.Prefix == prefix {
-			videos = append(videos, v)
-		}
-	}
-	sort.Sort(videos)
-
-	images := make(media.ImageList, 0)
-	for _, v := range a.Library.Images {
-		if v.Prefix == prefix {
-			images = append(images, v)
-		}
-	}
-	sort.Sort(images)
-
-	captions := make([]*media.Caption, 0)
-	for _, v := range a.Library.Captions {
-		if v.Prefix == prefix {
-			captions = append(captions, v)
-		}
-	}
-	sort.Slice(captions, func(i, j int) bool { return captions[i].FileName < captions[j].FileName })
 
 	parentPrefix := ""
 	if prefix != "" {
@@ -311,17 +265,11 @@ func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
 	a.Templates.ExecuteTemplate(w, "directory.html", &struct {
 		Prefix       string
 		ParentPrefix string
-		Dirs         []*media.Path
-		Videos       media.Playlist
-		Images       media.ImageList
-		Captions     []*media.Caption
+		Paths        []*media.Path
 	}{
 		Prefix:       prefix,
 		ParentPrefix: parentPrefix,
-		Dirs:         dirs,
-		Videos:       videos,
-		Images:       images,
-		Captions:     captions,
+		Paths:        dirs,
 	})
 }
 

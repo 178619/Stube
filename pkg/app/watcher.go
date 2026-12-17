@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/178619/stube/pkg/media"
 	fs "github.com/fsnotify/fsnotify"
 )
 
@@ -89,13 +90,15 @@ func handleAdd(a *App, fp string) {
 
 func handleRemove(a *App, fp string) {
 	fp = filepath.ToSlash(fp)
-	if _, ok := a.Library.Paths[fp]; ok {
-		if err := a.Library.RemovePath(fp); err != nil {
-			log.Println("watcher:", err)
+	if p, ok := a.Library.Paths[fp]; ok {
+		if p.MediaType == media.DIRECTORY {
+			if err := a.Library.RemovePath(fp); err != nil {
+				log.Println("watcher:", err)
+				return
+			}
+			a.Watcher.Remove(fp)
 			return
 		}
-		a.Watcher.Remove(fp)
-		return
 	}
 	a.Library.Remove(fp)
 }
