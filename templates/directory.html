@@ -18,12 +18,12 @@
                 {{ range $p := .Paths }}
                     {{ if eq $p.FileType.MediaType "DIRECTORY" }}
                         <a href="/d/{{ $p.Virtual }}">
-                            <img src="/static/icons/directory.svg" alt="DIRECTORY">
+                            <img src="/static/icons/directory.svg" alt="DIRECTORY" class="invert-light">
                             <h1>{{ $p.Base }}</h1>
                         </a>
                     {{ else if eq $p.FileType.MediaType "VIDEO" }}
                         <a href="/v/{{ $p.Virtual }}">
-                            <img src="/static/icons/video.svg" alt="VIDEO">
+                            <img src="/static/icons/video.svg" alt="VIDEO" class="invert-light">
                             <h1>{{ $p.Base }}</h1>
                             <h2><form action="/n/{{ $p.Virtual }}" method="get">
                                 <input type="submit" value="metadata">
@@ -31,7 +31,7 @@
                         </a>
                     {{ else if eq $p.FileType.MediaType "AUDIO" }}
                         <a href="/v/{{ $p.Virtual }}">
-                            <img src="/static/icons/audio.svg" alt="AUDIO">
+                            <img src="/static/icons/audio.svg" alt="AUDIO" class="invert-light">
                             <h1>{{ $p.Base }}</h1>
                             <h2><form action="/n/{{ $p.Virtual }}" method="get">
                                 <input type="submit" value="metadata">
@@ -39,17 +39,17 @@
                         </a>
                     {{ else if eq $p.FileType.MediaType "IMAGE" }}
                         <a href="/i/{{ $prefix }}">
-                            <img src="/static/icons/image.svg" alt="IMAGE">
+                            <img src="/static/icons/image.svg" alt="IMAGE" class="invert-light">
                             <h1>{{ $p.Base }}</h1>
                         </a>
                     {{ else if eq $p.FileType.MediaType "CAPTION" }}
                         <a href="/f/{{ $p.Virtual }}">
-                            <img src="/static/icons/caption.svg" alt="CAPTION">
+                            <img src="/static/icons/caption.svg" alt="CAPTION" class="invert-light">
                             <h1>{{ $p.Base }}</h1>
                         </a>
                     {{ else }}
                         <a href="/f/{{ $p.Virtual }}">
-                            <img src="/static/icons/unknown.svg" alt="{{ $p.FileType.MediaType }}">
+                            <img src="/static/icons/unknown.svg" alt="{{ $p.FileType.MediaType }}" class="invert-light">
                             <h1>{{ $p.Base }}</h1>
                         </a>
                     {{ end }}
