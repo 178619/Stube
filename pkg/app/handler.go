@@ -251,7 +251,18 @@ func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/d/%s", prefix)
 
 	dirs := a.Library.GetChildren(prefix)
-	sort.Slice(dirs, func(i, j int) bool { return dirs[i].Prefix < dirs[j].Prefix })
+	sort.Slice(dirs, func(i, j int) bool {
+		if dirs[i].MediaType != dirs[j].MediaType {
+			if dirs[i].MediaType == media.DIRECTORY {
+				return true
+			}
+			if dirs[j].MediaType == media.DIRECTORY {
+				return false
+			}
+			// return dirs[i].MediaType < dirs[j].MediaType
+		}
+		return dirs[i].Virtual < dirs[j].Virtual
+	})
 
 	parentPrefix := ""
 	if prefix != "" {
