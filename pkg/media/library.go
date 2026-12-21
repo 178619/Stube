@@ -41,8 +41,7 @@ func (lib *Library) Index(vp string) (*Path, bool) {
 	return p, ok
 }
 
-// Children returns a list of child paths from virtual path.
-func (lib *Library) Children(vp string) []*Path {
+func (lib *Library) children(vp string) []*Path {
 	lib.mu.RLock()
 	defer lib.mu.RUnlock()
 	dirs := make([]*Path, 0)
@@ -57,6 +56,24 @@ func (lib *Library) Children(vp string) []*Path {
 		}
 		dirs = append(dirs, p)
 	}
+	return dirs
+}
+
+// Children returns a list of child paths from virtual path.
+func (lib *Library) Children(vp string) []*Path {
+	dirs := lib.children(vp)
+	sort.Slice(dirs, func(i, j int) bool {
+		if dirs[i].FileType.MediaType != dirs[j].FileType.MediaType {
+			if dirs[i].FileType.MediaType == DIRECTORY {
+				return true
+			}
+			if dirs[j].FileType.MediaType == DIRECTORY {
+				return false
+			}
+			// return dirs[i].MediaType < dirs[j].MediaType
+		}
+		return dirs[i].Virtual < dirs[j].Virtual
+	})
 	return dirs
 }
 

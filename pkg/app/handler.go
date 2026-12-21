@@ -5,7 +5,6 @@ import (
 	"log"
 	"net/http"
 	"path"
-	"sort"
 
 	"github.com/178619/stube/pkg/media"
 	"github.com/gorilla/mux"
@@ -221,19 +220,6 @@ func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/d/%s", prefix)
 
 	dirs := a.Library.Children(prefix)
-	sort.Slice(dirs, func(i, j int) bool {
-		if dirs[i].FileType.MediaType != dirs[j].FileType.MediaType {
-			if dirs[i].FileType.MediaType == media.DIRECTORY {
-				return true
-			}
-			if dirs[j].FileType.MediaType == media.DIRECTORY {
-				return false
-			}
-			// return dirs[i].MediaType < dirs[j].MediaType
-		}
-		return dirs[i].Virtual < dirs[j].Virtual
-	})
-
 	parentPrefix := ""
 	if prefix != "" {
 		parentPrefix = path.Dir(prefix)
