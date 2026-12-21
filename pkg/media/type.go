@@ -63,7 +63,7 @@ var EXTENSIONS = map[string]FileType{
 	"ODS":   {ARCHIVE, "application/vnd.oasis.opendocument.spreadsheet"},
 	"ODT":   {ARCHIVE, "application/vnd.oasis.opendocument.text"},
 	"OGA":   {AUDIO, "audio/ogg"},
-	"OGG":   {VIDEO, "audio/ogg"}, // ambiguous
+	"OGG":   {AUDIO, "audio/ogg"}, // ambiguous
 	"OGV":   {VIDEO, "video/ogg"},
 	"OPUS":  {AUDIO, "audio/ogg"},
 	"OTF":   {MIMEType: "font/otf"},
