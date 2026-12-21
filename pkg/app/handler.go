@@ -11,6 +11,12 @@ import (
 	"github.com/gorilla/mux"
 )
 
+type PlayData struct {
+	Playing  *media.Video
+	Playlist media.Playlist
+	Captions []*media.Caption
+}
+
 type MediaData struct {
 	ID          string           `json:"id,omitempty"`
 	Ref         string           `json:"ref,omitempty"`
@@ -35,12 +41,14 @@ type CaptionSummary struct {
 	SrcLang string `json:"srcLang"`
 }
 
+type ErrorData struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+}
+
 type ErrorResponse struct {
-	Status string `json:"status"`
-	Error  struct {
-		Code    int    `json:"code"`
-		Message string `json:"message"`
-	} `json:"error"`
+	Status string    `json:"status"`
+	Error  ErrorData `json:"error"`
 }
 
 func (a *App) executeTemplate(w http.ResponseWriter, name string, data any) {
@@ -61,9 +69,7 @@ func (a *App) indexHandler(w http.ResponseWriter, r *http.Request) {
 func (a *App) homeHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/v")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.executeTemplate(w, "home.html", &struct {
-		Playlist media.Playlist
-	}{
+	a.executeTemplate(w, "home.html", PlayData{
 		Playlist: a.Library.Playlist(),
 	})
 }
@@ -80,22 +86,14 @@ func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
-		a.executeTemplate(w, "video.html", &struct {
-			Playing  *media.Video
-			Playlist media.Playlist
-			Captions []*media.Caption
-		}{
+		a.executeTemplate(w, "video.html", PlayData{
 			Playing:  &media.Video{ID: ""},
 			Playlist: a.Library.Playlist(),
 		})
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.executeTemplate(w, "video.html", &struct {
-		Playing  *media.Video
-		Playlist media.Playlist
-		Captions []*media.Caption
-	}{
+	a.executeTemplate(w, "video.html", PlayData{
 		Playing:  playing,
 		Playlist: a.Library.Playlist(),
 		Captions: a.Library.Captions(playing),
@@ -114,22 +112,14 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
-		a.executeTemplate(w, "music.html", &struct {
-			Playing  *media.Video
-			Playlist media.Playlist
-			Captions []*media.Caption
-		}{
+		a.executeTemplate(w, "music.html", PlayData{
 			Playing:  &media.Video{ID: ""},
 			Playlist: a.Library.AlbumPlaylist(""),
 		})
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.executeTemplate(w, "music.html", &struct {
-		Playing  *media.Video
-		Playlist media.Playlist
-		Captions []*media.Caption
-	}{
+	a.executeTemplate(w, "music.html", PlayData{
 		Playing:  playing,
 		Playlist: a.Library.AlbumPlaylist(playing.Album),
 		Captions: a.Library.Captions(playing),
@@ -148,19 +138,13 @@ func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
-		a.executeTemplate(w, "embed.html", &struct {
-			Playing  *media.Video
-			Captions []*media.Caption
-		}{
+		a.executeTemplate(w, "embed.html", PlayData{
 			Playing: &media.Video{ID: ""},
 		})
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	a.executeTemplate(w, "embed.html", &struct {
-		Playing  *media.Video
-		Captions []*media.Caption
-	}{
+	a.executeTemplate(w, "embed.html", PlayData{
 		Playing:  playing,
 		Captions: a.Library.Captions(playing),
 	})
@@ -284,10 +268,7 @@ func (a *App) infoHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 		json.NewEncoder(w).Encode(ErrorResponse{
 			Status: "error",
-			Error: struct {
-				Code    int    `json:"code"`
-				Message string `json:"message"`
-			}{Code: 404, Message: "File Not Found"},
+			Error:  ErrorData{404, "File Not Found"},
 		})
 		return
 	}
