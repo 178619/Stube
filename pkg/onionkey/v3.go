@@ -7,7 +7,6 @@ import (
 	"encoding/base32"
 	"encoding/base64"
 	"errors"
-	"io/ioutil"
 	"os"
 	"strings"
 
@@ -24,7 +23,7 @@ func generateV3() (v3Key, error) {
 }
 
 func readV3(path string) (v3Key, error) {
-	raw, err := ioutil.ReadFile(path)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
