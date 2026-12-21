@@ -40,6 +40,21 @@ type CaptionSummary struct {
 	SrcLang string `json:"srcLang"`
 }
 
+type FileData struct {
+	Name      string          `json:"name"`
+	Path      string          `json:"path"`
+	MediaType media.MediaType `json:"mediaType,omitempty"`
+}
+
+type DirectoryData struct {
+	Files []FileData `json:"files"`
+}
+
+type DirectoryResponse struct {
+	Status string        `json:"status"`
+	Data   DirectoryData `json:"data"`
+}
+
 type ErrorData struct {
 	Code    int    `json:"code"`
 	Message string `json:"message"`
@@ -249,12 +264,35 @@ func (a *App) infoHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("/n/%s", id)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	playing, ok := a.Library.Video(id)
+	p, ok := a.Library.Index(id)
 	if !ok {
+		files := a.Library.Children(id)
+		if len(files) > 0 {
+			d := []FileData{}
+			for _, f := range files {
+				d = append(d, FileData{f.Base, f.Virtual, f.FileType.MediaType})
+			}
+			w.WriteHeader(200)
+			json.NewEncoder(w).Encode(DirectoryResponse{
+				Status: "success",
+				Data:   DirectoryData{d},
+			})
+			return
+		}
 		w.WriteHeader(404)
 		json.NewEncoder(w).Encode(ErrorResponse{
 			Status: "error",
 			Error:  ErrorData{404, "File Not Found"},
+		})
+		return
+	}
+
+	playing, ok := a.Library.Video(p.Virtual)
+	if !ok {
+		w.WriteHeader(422)
+		json.NewEncoder(w).Encode(ErrorResponse{
+			Status: "error",
+			Error:  ErrorData{422, "Unprocessable Content"},
 		})
 		return
 	}

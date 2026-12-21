@@ -74,6 +74,7 @@ func NewApp(cfg *Config) (*App, error) {
 	r.HandleFunc("/m/{prefix:.*}/{id}", a.musicHandler).Methods("GET")
 	r.HandleFunc("/e/{id}", a.embedHandler).Methods("GET")
 	r.HandleFunc("/e/{prefix:.*}/{id}", a.embedHandler).Methods("GET")
+	r.HandleFunc("/n", a.infoHandler).Methods("GET")
 	r.HandleFunc("/n/{id}", a.infoHandler).Methods("GET")
 	r.HandleFunc("/n/{prefix:.*}/{id}", a.infoHandler).Methods("GET")
 	r.HandleFunc("/i", a.imageHandler).Methods("GET")
