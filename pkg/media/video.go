@@ -73,45 +73,7 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 		if t, ok := EXTENSIONS[ext]; ok {
 			mimeType = string(t.MIMEType)
 		}
-		switch ext {
-		case "MP3":
-			title = name
-			mimeType = "audio/mpeg"
-			album = ""
-			comment = ""
-		case "OGG":
-			title = name
-			mimeType = "audio/ogg"
-			album = ""
-			comment = ""
-		case "WAV":
-			title = name
-			mimeType = "audio/wav"
-			album = ""
-			comment = ""
-		case "WEBA":
-			title = name
-			mimeType = "audio/webm"
-			album = ""
-			comment = ""
-		case "WEBM":
-			title = name
-			mimeType = "video/webm"
-			album = ""
-			comment = ""
-		case "MKV":
-			title = name
-			mimeType = "video/matroska"
-			album = ""
-			comment = ""
-		case "MOV":
-			title = name
-			mimeType = "video/quicktime"
-			album = ""
-			comment = ""
-		default:
-			return nil, err
-		}
+		title = name
 	} else {
 		title = m.Title()
 		// Default title is filename
