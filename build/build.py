@@ -95,8 +95,9 @@ if __name__ == "__main__":
             env['GOARM'] = '6'
         elif ARCH == '386': ARCH = 'i386'
         if OS == 'darwin': OS = 'macos'
+        ext = '.zip' if OS == 'windows' else '.tar.gz'
         build(
-            pkg=f'tube_{OS}_{ARCH}{'.zip' if OS == 'windows' else '.tar.gz'}',
+            pkg=f'tube_{OS}_{ARCH}{ext}',
             bin='tube.exe' if OS == 'windows' else 'tube',
             env=env
         )
