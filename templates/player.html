@@ -26,9 +26,7 @@
 </div>
 <video id="video" controls {{ if $playing.ThumbType }} poster="/t/{{ $playing.Ref }}" {{ else }} poster="/static/default.svg" {{ end }} preload="metadata" playsinline>
     {{ range $m := .Captions }}
-        {{ if eq $m.Origin $playing.FileName $playing.BaseName }}
-            <track kind="captions" srclang="{{ $m.SrcLang }}" src="/f/{{ $m.Ref }}" label="{{ $m.SrcLang }}" />
-        {{ end }}
+        <track kind="captions" srclang="{{ $m.SrcLang }}" src="/f/{{ $m.Ref }}" label="{{ $m.SrcLang }}" />
     {{ end }}
     <source src="/f/{{ $playing.Ref }}" />
     Your browser does not support this file format. ({{ $playing.MIMEType }})

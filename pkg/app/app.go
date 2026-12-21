@@ -129,12 +129,9 @@ func (a *App) Run() error {
 			return err
 		}
 	}
-	for p, v := range a.Library.Paths {
-		if v.FileType.MediaType != media.DIRECTORY {
-			continue
-		}
-		if err := a.Watcher.Add(p); err != nil {
-			log.Printf("watcher: %s %v", p, err)
+	for _, v := range a.Library.Directories() {
+		if err := a.Watcher.Add(v.Real); err != nil {
+			log.Printf("watcher: %s %v", v.Real, err)
 		}
 	}
 	buildFeed(a)

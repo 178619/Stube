@@ -14,39 +14,39 @@ import (
 // Library manages importing and retrieving video data.
 type Library struct {
 	mu       sync.RWMutex
-	Paths    map[string]*Path
-	Index    map[string]*Path
-	Videos   map[string]*Video
-	Captions map[string]*Caption
-	Images   map[string]*Image
+	paths    map[string]*Path
+	index    map[string]*Path
+	videos   map[string]*Video
+	captions map[string]*Caption
+	images   map[string]*Image
 }
 
 // NewLibrary returns new instance of Library.
 func NewLibrary() *Library {
 	lib := &Library{
-		Paths:    make(map[string]*Path),
-		Index:    make(map[string]*Path),
-		Videos:   make(map[string]*Video),
-		Captions: make(map[string]*Caption),
-		Images:   make(map[string]*Image),
+		paths:    make(map[string]*Path),
+		index:    make(map[string]*Path),
+		videos:   make(map[string]*Video),
+		captions: make(map[string]*Caption),
+		images:   make(map[string]*Image),
 	}
 	return lib
 }
 
-func (lib *Library) GetPath(vp string) (*Path, error) {
+// Index returns a single path from virtual path.
+func (lib *Library) Index(vp string) (*Path, bool) {
 	lib.mu.RLock()
 	defer lib.mu.RUnlock()
-	if p, ok := lib.Index[vp]; ok {
-		return p, nil
-	}
-	return nil, errors.New("media: path not found")
+	p, ok := lib.index[vp]
+	return p, ok
 }
 
-func (lib *Library) GetChildren(vp string) []*Path {
+// Children returns a list of child paths from virtual path.
+func (lib *Library) Children(vp string) []*Path {
 	lib.mu.RLock()
 	defer lib.mu.RUnlock()
 	dirs := make([]*Path, 0)
-	for _, p := range lib.Paths {
+	for _, p := range lib.paths {
 		if p.Virtual == vp || !strings.HasPrefix(p.Virtual, path.Clean(vp)+"/") && vp != "" {
 			continue
 		}
@@ -62,10 +62,10 @@ func (lib *Library) GetChildren(vp string) []*Path {
 
 func (lib *Library) addPath(p *Path) error {
 	// make sure new path doesn't collide with existing ones
-	if _, ok := lib.Paths[p.Real]; ok {
+	if _, ok := lib.paths[p.Real]; ok {
 		return errors.New("media: duplicate library path")
 	}
-	lib.Paths[p.Real] = p
+	lib.paths[p.Real] = p
 	return nil
 }
 
@@ -81,11 +81,10 @@ func (lib *Library) AddPath(p *Path) error {
 	return nil
 }
 
+// AddDir adds a directory to the library and imports its children.
 func (lib *Library) AddDir(fp string) (*Path, error) {
 	fp = filepath.ToSlash(fp)
-	lib.mu.RLock()
-	parent, ok := lib.Paths[path.Dir(fp)]
-	lib.mu.RUnlock()
+	parent, ok := lib.Path(path.Dir(fp))
 	if !ok {
 		return nil, errors.New("media: path not found")
 	} else if parent.FileType.MediaType != DIRECTORY {
@@ -106,38 +105,38 @@ func (lib *Library) AddDir(fp string) (*Path, error) {
 func (lib *Library) RemovePath(fp string) error {
 	lib.mu.Lock()
 	defer lib.mu.Unlock()
-	p, ok := lib.Paths[fp]
+	p, ok := lib.paths[fp]
 	if !ok {
 		return errors.New("media: path not found")
 	}
-	delete(lib.Paths, fp)
+	delete(lib.paths, fp)
 	prefix := fp + "/"
-	for id, sp := range lib.Paths {
+	for id, sp := range lib.paths {
 		if strings.HasPrefix(sp.Real, prefix) {
-			delete(lib.Paths, id)
-			delete(lib.Index, sp.Virtual)
+			delete(lib.paths, id)
+			delete(lib.index, sp.Virtual)
 		}
 	}
-	for id, v := range lib.Videos {
+	for id, v := range lib.videos {
 		if v.Path == fp || strings.HasPrefix(v.Path, prefix) {
-			delete(lib.Videos, id)
+			delete(lib.videos, id)
 		}
 	}
-	for id, v := range lib.Images {
+	for id, v := range lib.images {
 		if v.Path == fp || strings.HasPrefix(v.Path, prefix) {
-			delete(lib.Images, id)
+			delete(lib.images, id)
 		}
 	}
-	for id, v := range lib.Captions {
+	for id, v := range lib.captions {
 		if v.Path == fp || strings.HasPrefix(v.Path, prefix) {
-			delete(lib.Captions, id)
+			delete(lib.captions, id)
 		}
 	}
 	log.Println("Removed:", p.Real)
 	return nil
 }
 
-// Import adds all valid videos from a given path.
+// Import adds all valid files from a given path.
 func (lib *Library) Import(p *Path) error {
 	files, err := os.ReadDir(p.Real)
 	if err != nil {
@@ -172,7 +171,7 @@ func (lib *Library) Import(p *Path) error {
 }
 
 func (lib *Library) parse(p *Path, base string, t MediaType) error {
-	if _, ok := lib.Index[path.Join(p.Virtual, base)]; ok {
+	if _, ok := lib.index[path.Join(p.Virtual, base)]; ok {
 		return errors.New("media: duplicate library path")
 	}
 	switch t {
@@ -181,19 +180,19 @@ func (lib *Library) parse(p *Path, base string, t MediaType) error {
 		if err != nil {
 			return err
 		}
-		lib.Captions[v.ID] = v
+		lib.captions[v.ID] = v
 	case IMAGE:
 		v, err := ParseImage(p, base)
 		if err != nil {
 			return err
 		}
-		lib.Images[v.ID] = v
+		lib.images[v.ID] = v
 	case AUDIO, VIDEO:
 		v, err := ParseVideo(p, base)
 		if err != nil {
 			return err
 		}
-		lib.Videos[v.ID] = v
+		lib.videos[v.ID] = v
 	}
 	return nil
 }
@@ -204,7 +203,7 @@ func (lib *Library) Add(fp string) error {
 	defer lib.mu.Unlock()
 	fp = filepath.ToSlash(fp)
 	d := path.Dir(fp)
-	p, ok := lib.Paths[d]
+	p, ok := lib.paths[d]
 	if !ok {
 		return errors.New("media: path not found")
 	}
@@ -222,10 +221,10 @@ func (lib *Library) Add(fp string) error {
 	}
 	err = lib.parse(p, base, t.MediaType)
 	if err != nil {
-		delete(lib.Paths, fp)
+		delete(lib.paths, fp)
 		return err
 	}
-	lib.Index[np.Virtual] = np
+	lib.index[np.Virtual] = np
 	log.Println("Added:", fp)
 	return nil
 }
@@ -235,38 +234,38 @@ func (lib *Library) Remove(fp string) {
 	lib.mu.Lock()
 	defer lib.mu.Unlock()
 	fp = filepath.ToSlash(fp)
-	p, ok := lib.Paths[fp]
+	p, ok := lib.paths[fp]
 	if !ok {
 		return
 	}
 	switch p.FileType.MediaType {
 	case CAPTION:
-		if v, ok := lib.Captions[p.Virtual]; ok {
-			delete(lib.Captions, p.Virtual)
+		if v, ok := lib.captions[p.Virtual]; ok {
+			delete(lib.captions, p.Virtual)
 			log.Println("Removed:", v.Path)
 		}
 	case IMAGE:
-		if v, ok := lib.Images[p.Virtual]; ok {
-			delete(lib.Images, p.Virtual)
+		if v, ok := lib.images[p.Virtual]; ok {
+			delete(lib.images, p.Virtual)
 			log.Println("Removed:", v.Path)
 		}
 	case AUDIO, VIDEO:
-		if v, ok := lib.Videos[p.Virtual]; ok {
-			delete(lib.Videos, p.Virtual)
+		if v, ok := lib.videos[p.Virtual]; ok {
+			delete(lib.videos, p.Virtual)
 			log.Println("Removed:", v.Path)
 		}
 	}
-	delete(lib.Paths, fp)
-	delete(lib.Index, p.Virtual)
+	delete(lib.paths, fp)
+	delete(lib.index, p.Virtual)
 }
 
 // Playlist returns a sorted Playlist of all videos.
 func (lib *Library) Playlist() Playlist {
 	lib.mu.RLock()
 	defer lib.mu.RUnlock()
-	pl := make(Playlist, len(lib.Videos))
+	pl := make(Playlist, len(lib.videos))
 	i := 0
-	for _, v := range lib.Videos {
+	for _, v := range lib.videos {
 		pl[i] = v
 		i++
 	}
@@ -279,7 +278,7 @@ func (lib *Library) AlbumPlaylist(album string) Playlist {
 	lib.mu.RLock()
 	defer lib.mu.RUnlock()
 	var pl Playlist
-	for _, v := range lib.Videos {
+	for _, v := range lib.videos {
 		if v.Album == album {
 			pl = append(pl, v)
 		}
@@ -289,16 +288,59 @@ func (lib *Library) AlbumPlaylist(album string) Playlist {
 	return pl
 }
 
-// Playlist returns a sorted Playlist of all videos.
+// ImageList returns a sorted ImageList.
 func (lib *Library) ImageList() ImageList {
 	lib.mu.RLock()
 	defer lib.mu.RUnlock()
-	pl := make(ImageList, len(lib.Images))
+	pl := make(ImageList, len(lib.images))
 	i := 0
-	for _, v := range lib.Images {
+	for _, v := range lib.images {
 		pl[i] = v
 		i++
 	}
 	sort.Sort(pl)
 	return pl
+}
+
+// Path returns a single path from file path.
+func (lib *Library) Path(fp string) (*Path, bool) {
+	lib.mu.RLock()
+	defer lib.mu.RUnlock()
+	v, ok := lib.paths[fp]
+	return v, ok
+}
+
+// Directories returns all Directory Paths.
+func (lib *Library) Directories() []*Path {
+	lib.mu.RLock()
+	defer lib.mu.RUnlock()
+	d := []*Path{}
+	for _, v := range lib.paths {
+		if v.FileType.MediaType != DIRECTORY {
+			continue
+		}
+		d = append(d, v)
+	}
+	return d
+}
+
+// Video returns a single video from ID.
+func (lib *Library) Video(id string) (*Video, bool) {
+	lib.mu.RLock()
+	defer lib.mu.RUnlock()
+	v, ok := lib.videos[id]
+	return v, ok
+}
+
+// Captions returns Captions of a video.
+func (lib *Library) Captions(v *Video) []*Caption {
+	lib.mu.RLock()
+	defer lib.mu.RUnlock()
+	captions := []*Caption{}
+	for _, m := range lib.captions {
+		if m.Origin == v.FileName || m.Origin == v.BaseName {
+			captions = append(captions, m)
+		}
+	}
+	return captions
 }

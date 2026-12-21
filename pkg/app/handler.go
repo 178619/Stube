@@ -77,18 +77,17 @@ func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/v/%s", id)
-	playing, ok := a.Library.Videos[id]
+	playing, ok := a.Library.Video(id)
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
 		a.executeTemplate(w, "video.html", &struct {
 			Playing  *media.Video
 			Playlist media.Playlist
-			Captions map[string]*media.Caption
+			Captions []*media.Caption
 		}{
 			Playing:  &media.Video{ID: ""},
 			Playlist: a.Library.Playlist(),
-			Captions: a.Library.Captions,
 		})
 		return
 	}
@@ -96,11 +95,11 @@ func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
 	a.executeTemplate(w, "video.html", &struct {
 		Playing  *media.Video
 		Playlist media.Playlist
-		Captions map[string]*media.Caption
+		Captions []*media.Caption
 	}{
 		Playing:  playing,
 		Playlist: a.Library.Playlist(),
-		Captions: a.Library.Captions,
+		Captions: a.Library.Captions(playing),
 	})
 }
 
@@ -113,18 +112,17 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/m/%s", id)
-	playing, ok := a.Library.Videos[id]
+	playing, ok := a.Library.Video(id)
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
 		a.executeTemplate(w, "music.html", &struct {
 			Playing  *media.Video
 			Playlist media.Playlist
-			Captions map[string]*media.Caption
+			Captions []*media.Caption
 		}{
 			Playing:  &media.Video{ID: ""},
 			Playlist: a.Library.AlbumPlaylist(""),
-			Captions: a.Library.Captions,
 		})
 		return
 	}
@@ -132,11 +130,11 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 	a.executeTemplate(w, "music.html", &struct {
 		Playing  *media.Video
 		Playlist media.Playlist
-		Captions map[string]*media.Caption
+		Captions []*media.Caption
 	}{
 		Playing:  playing,
 		Playlist: a.Library.AlbumPlaylist(playing.Album),
-		Captions: a.Library.Captions,
+		Captions: a.Library.Captions(playing),
 	})
 }
 
@@ -149,26 +147,25 @@ func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/e/%s", id)
-	playing, ok := a.Library.Videos[id]
+	playing, ok := a.Library.Video(id)
 	if !ok {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
 		a.executeTemplate(w, "embed.html", &struct {
 			Playing  *media.Video
-			Captions map[string]*media.Caption
+			Captions []*media.Caption
 		}{
-			Playing:  &media.Video{ID: ""},
-			Captions: a.Library.Captions,
+			Playing: &media.Video{ID: ""},
 		})
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	a.executeTemplate(w, "embed.html", &struct {
 		Playing  *media.Video
-		Captions map[string]*media.Caption
+		Captions []*media.Caption
 	}{
 		Playing:  playing,
-		Captions: a.Library.Captions,
+		Captions: a.Library.Captions(playing),
 	})
 }
 
@@ -181,8 +178,8 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/f/%s", id)
-	p, err := a.Library.GetPath(id)
-	if err != nil {
+	p, ok := a.Library.Index(id)
+	if !ok {
 		w.WriteHeader(404)
 		return
 	}
@@ -202,7 +199,7 @@ func (a *App) thumbHandler(w http.ResponseWriter, r *http.Request) {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/t/%s", id)
-	m, ok := a.Library.Videos[id]
+	m, ok := a.Library.Video(id)
 	if !ok {
 		w.WriteHeader(404)
 		return
@@ -244,7 +241,7 @@ func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("/d/%s", prefix)
 
-	dirs := a.Library.GetChildren(prefix)
+	dirs := a.Library.Children(prefix)
 	sort.Slice(dirs, func(i, j int) bool {
 		if dirs[i].FileType.MediaType != dirs[j].FileType.MediaType {
 			if dirs[i].FileType.MediaType == media.DIRECTORY {
@@ -287,7 +284,7 @@ func (a *App) infoHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("/n/%s", id)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	playing, ok := a.Library.Videos[id]
+	playing, ok := a.Library.Video(id)
 	if !ok {
 		w.WriteHeader(404)
 		json.NewEncoder(w).Encode(ErrorResponse{
@@ -301,13 +298,11 @@ func (a *App) infoHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	matchedCaptions := []CaptionSummary{}
-	for _, m := range a.Library.Captions {
-		if m.Origin == playing.FileName || m.Origin == playing.BaseName {
-			matchedCaptions = append(matchedCaptions, CaptionSummary{
-				Ref:     m.Ref,
-				SrcLang: m.SrcLang,
-			})
-		}
+	for _, m := range a.Library.Captions(playing) {
+		matchedCaptions = append(matchedCaptions, CaptionSummary{
+			Ref:     m.Ref,
+			SrcLang: m.SrcLang,
+		})
 	}
 
 	json.NewEncoder(w).Encode(InfoResponse{
