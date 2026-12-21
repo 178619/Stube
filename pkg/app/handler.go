@@ -72,8 +72,7 @@ func (a *App) homeHandler(w http.ResponseWriter, r *http.Request) {
 func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
-	prefix, ok := vars["prefix"]
-	if ok {
+	if prefix, ok := vars["prefix"]; ok {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/v/%s", id)
@@ -107,8 +106,7 @@ func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
 func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
-	prefix, ok := vars["prefix"]
-	if ok {
+	if prefix, ok := vars["prefix"]; ok {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/m/%s", id)
@@ -142,8 +140,7 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
-	prefix, ok := vars["prefix"]
-	if ok {
+	if prefix, ok := vars["prefix"]; ok {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/e/%s", id)
@@ -173,8 +170,7 @@ func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
-	prefix, ok := vars["prefix"]
-	if ok {
+	if prefix, ok := vars["prefix"]; ok {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/f/%s", id)
@@ -194,8 +190,7 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 func (a *App) thumbHandler(w http.ResponseWriter, r *http.Request) {
 	vars := mux.Vars(r)
 	id := vars["id"]
-	prefix, ok := vars["prefix"]
-	if ok {
+	if prefix, ok := vars["prefix"]; ok {
 		id = path.Join(prefix, id)
 	}
 	log.Printf("/t/%s", id)
