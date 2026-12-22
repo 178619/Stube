@@ -235,7 +235,7 @@ func (lib *Library) addZip(np *Path) error {
 	}
 	defer z.Close()
 	for _, f := range z.File {
-		name := strings.ReplaceAll(f.Name, `\`, `/`)
+		name := strings.ReplaceAll(f.Name, "\\", "/")
 		if !filepath.IsLocal(name) {
 			log.Printf("Warning: %s has path %s trying to escape, skipped", np.Real, name)
 			continue
