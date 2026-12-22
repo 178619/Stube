@@ -39,7 +39,7 @@ var EXTENSIONS = map[string]FileType{
 	"CSS":   {DOCUMENT, "text/css"},
 	"DOC":   {MIMEType: "application/msword"},
 	"DOCX":  {MIMEType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
-	"EPUB":  {MIMEType: "application/epub+zip"},
+	"EPUB":  {DOCUMENT, "application/epub+zip"},
 	"FLAC":  {AUDIO, "audio/flac"},
 	"GIF":   {IMAGE, "image/gif"},
 	"GZ":    {MIMEType: "application/gzip"}, // ARCHIVE
@@ -59,6 +59,7 @@ var EXTENSIONS = map[string]FileType{
 	"MOV":   {VIDEO, "video/quicktime"},
 	"MP3":   {AUDIO, "audio/mpeg"},
 	"MP4":   {VIDEO, "video/mp4"},
+	"NCX":   {DOCUMENT, "application/x-dtbncx+xml"},
 	"ODP":   {MIMEType: "application/vnd.oasis.opendocument.presentation"},
 	"ODS":   {MIMEType: "application/vnd.oasis.opendocument.spreadsheet"},
 	"ODT":   {MIMEType: "application/vnd.oasis.opendocument.text"},
@@ -66,6 +67,7 @@ var EXTENSIONS = map[string]FileType{
 	"OGG":   {AUDIO, "audio/ogg"}, // ambiguous
 	"OGV":   {VIDEO, "video/ogg"},
 	"OPUS":  {AUDIO, "audio/ogg"},
+	"OPF":   {DOCUMENT, "application/oebps-package+xml"},
 	"OTF":   {MIMEType: "font/otf"},
 	"PDF":   {DOCUMENT, "application/pdf"},
 	"PNG":   {IMAGE, "image/png"},
@@ -88,8 +90,10 @@ var EXTENSIONS = map[string]FileType{
 	"WEBP":  {IMAGE, "image/webp"},
 	"WOFF":  {MIMEType: "font/woff"},
 	"WOFF2": {MIMEType: "font/woff2"},
+	"XHTML": {DOCUMENT, "application/xhtml+xml"},
 	"XLS":   {MIMEType: "application/vnd.ms-excel"},
 	"XLSX":  {MIMEType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
+	"XML":   {DOCUMENT, "application/xml"},
 	"ZIP":   {ARCHIVE, "application/zip"},
 }
 
