@@ -6,9 +6,12 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"mime"
 	"net/http"
+	"os"
 	"path"
 	"strings"
+	"time"
 
 	"github.com/178619/stube/pkg/media"
 	"github.com/gorilla/mux"
@@ -165,15 +168,7 @@ func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// HTTP handler for /f/id
-func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
-	id := getId(r)
-	log.Printf("/f/%s", id)
-	p, ok := a.Library.Index(id)
-	if !ok {
-		w.WriteHeader(404)
-		return
-	}
+func (a *App) serveFile(w http.ResponseWriter, r *http.Request, p *media.Path, i bool) {
 	if p.Archive != nil {
 		if media.IsZip(p.Archive.FileType) {
 			z, err := zip.OpenReader(p.Archive.Real)
@@ -189,24 +184,72 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			defer f.Close()
-			if p.FileType.MIMEType != "" {
-				w.Header().Set("Content-Type", string(p.FileType.MIMEType))
+			if mt := string(p.FileType.MIMEType); mt != "" {
+				w.Header().Set("Content-Type", mt)
 			}
 			if s, err := f.Stat(); err == nil {
+				m := s.ModTime()
 				w.Header().Set("Content-Length", fmt.Sprintf("%d", s.Size()))
+				if !m.IsZero() {
+					w.Header().Set("Last-Modified", m.UTC().Format(http.TimeFormat))
+				}
 			}
-			w.Header().Set("Content-Disposition", "attachment; filename=\""+p.Base+"\"")
+			if i {
+				w.Header().Set("Content-Disposition", mime.FormatMediaType("inline", map[string]string{"filename": p.Base}))
+			} else {
+				w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": p.Base}))
+			}
+			w.Header().Set("X-Content-Type-Options", "nosniff")
 			io.Copy(w, f)
 			return
 		}
 		w.WriteHeader(422)
 		return
 	}
-	if p.FileType.MIMEType != "" {
-		w.Header().Set("Content-Type", string(p.FileType.MIMEType))
+	f, err := os.Open(p.Real)
+	if err != nil {
+		w.WriteHeader(500)
+		return
 	}
-	w.Header().Set("Content-Disposition", "attachment; filename=\""+p.Base+"\"")
-	http.ServeFile(w, r, p.Real)
+	defer f.Close()
+	if mt := string(p.FileType.MIMEType); mt != "" {
+		w.Header().Set("Content-Type", mt)
+	}
+	var m time.Time
+	if s, err := f.Stat(); err == nil {
+		m = s.ModTime()
+	}
+	if i {
+		w.Header().Set("Content-Disposition", mime.FormatMediaType("inline", map[string]string{"filename": p.Base}))
+	} else {
+		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": p.Base}))
+	}
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	http.ServeContent(w, r, p.Base, m, f)
+}
+
+// HTTP handler for /f/id
+func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
+	id := getId(r)
+	log.Printf("/f/%s", id)
+	p, ok := a.Library.Index(id)
+	if !ok {
+		w.WriteHeader(404)
+		return
+	}
+	a.serveFile(w, r, p, false)
+}
+
+// HTTP handler for /o/id
+func (a *App) inlineHandler(w http.ResponseWriter, r *http.Request) {
+	id := getId(r)
+	log.Printf("/o/%s", id)
+	p, ok := a.Library.Index(id)
+	if !ok {
+		w.WriteHeader(404)
+		return
+	}
+	a.serveFile(w, r, p, true)
 }
 
 // HTTP handler for /t/id

@@ -66,6 +66,8 @@ func NewApp(cfg *Config) (*App, error) {
 	r.HandleFunc("/v", a.homeHandler).Methods("GET")
 	r.HandleFunc("/f/{id}", a.fileHandler).Methods("GET")
 	r.HandleFunc("/f/{prefix:.*}/{id}", a.fileHandler).Methods("GET")
+	r.HandleFunc("/o/{id}", a.inlineHandler).Methods("GET")
+	r.HandleFunc("/o/{prefix:.*}/{id}", a.inlineHandler).Methods("GET")
 	r.HandleFunc("/t/{id}", a.thumbHandler).Methods("GET")
 	r.HandleFunc("/t/{prefix:.*}/{id}", a.thumbHandler).Methods("GET")
 	r.HandleFunc("/v/{id}", a.pageHandler).Methods("GET")
