@@ -1,0 +1,175 @@
+[data-icon="add"] {
+    background-image: url('/static/icons/add.svg');
+}
+
+[data-icon="archive"] {
+    background-image: url('/static/icons/archive.svg');
+}
+
+[data-icon="audio"] {
+    background-image: url('/static/icons/audio.svg');
+}
+
+[data-icon="caption"] {
+    background-image: url('/static/icons/caption.svg');
+}
+
+[data-icon="close"] {
+    background-image: url('/static/icons/close.svg');
+}
+
+[data-icon="delete"] {
+    background-image: url('/static/icons/delete.svg');
+}
+
+[data-icon="directory"] {
+    background-image: url('/static/icons/directory.svg');
+}
+
+[data-icon="dislike"] {
+    background-image: url('/static/icons/dislike.svg');
+}
+
+[data-icon="document"] {
+    background-image: url('/static/icons/document.svg');
+}
+
+[data-icon="download"] {
+    background-image: url('/static/icons/download.svg');
+}
+
+[data-icon="embed"] {
+    background-image: url('/static/icons/embed.svg');
+}
+
+[data-icon="fullscreen-disable"] {
+    background-image: url('/static/icons/fullscreen-disable.svg');
+}
+
+[data-icon="fullscreen-enable"] {
+    background-image: url('/static/icons/fullscreen-enable.svg');
+}
+
+[data-icon="image"] {
+    background-image: url('/static/icons/image.svg');
+}
+
+[data-icon="information"] {
+    background-image: url('/static/icons/information.svg');
+}
+
+[data-icon="like"] {
+    background-image: url('/static/icons/like.svg');
+}
+
+[data-icon="loop-off"] {
+    background-image: url('/static/icons/loop-off.svg');
+}
+
+[data-icon="loop-on"] {
+    background-image: url('/static/icons/loop-on.svg');
+}
+
+[data-icon="loop-one"] {
+    background-image: url('/static/icons/loop-one.svg');
+}
+
+[data-icon="loop-random"] {
+    background-image: url('/static/icons/loop-random.svg');
+}
+
+[data-icon="menu-close"] {
+    background-image: url('/static/icons/menu-close.svg');
+}
+
+[data-icon="menu-open"] {
+    background-image: url('/static/icons/menu-open.svg');
+}
+
+[data-icon="next"] {
+    background-image: url('/static/icons/next.svg');
+}
+
+[data-icon="pause"] {
+    background-image: url('/static/icons/pause.svg');
+}
+
+[data-icon="play-all"] {
+    background-image: url('/static/icons/play-all.svg');
+}
+
+[data-icon="play"] {
+    background-image: url('/static/icons/play.svg');
+}
+
+[data-icon="playlist-create"] {
+    background-image: url('/static/icons/playlist-create.svg');
+}
+
+[data-icon="playlist-delete"] {
+    background-image: url('/static/icons/playlist-delete.svg');
+}
+
+[data-icon="playlist"] {
+    background-image: url('/static/icons/playlist.svg');
+}
+
+[data-icon="playspeed"] {
+    background-image: url('/static/icons/playspeed.svg');
+}
+
+[data-icon="previous"] {
+    background-image: url('/static/icons/previous.svg');
+}
+
+[data-icon="remove"] {
+    background-image: url('/static/icons/remove.svg');
+}
+
+[data-icon="rename"] {
+    background-image: url('/static/icons/rename.svg');
+}
+
+[data-icon="replay"] {
+    background-image: url('/static/icons/replay.svg');
+}
+
+[data-icon="screenshot"] {
+    background-image: url('/static/icons/screenshot.svg');
+}
+
+[data-icon="search"] {
+    background-image: url('/static/icons/search.svg');
+}
+
+[data-icon="unknown"] {
+    background-image: url('/static/icons/unknown.svg');
+}
+
+[data-icon="video"] {
+    background-image: url('/static/icons/video.svg');
+}
+
+[data-icon="volume-0"] {
+    background-image: url('/static/icons/volume-0.svg');
+}
+
+[data-icon="volume-1"] {
+    background-image: url('/static/icons/volume-1.svg');
+}
+
+[data-icon="volume-2"] {
+    background-image: url('/static/icons/volume-2.svg');
+}
+
+[data-icon="volume-3"] {
+    background-image: url('/static/icons/volume-3.svg');
+}
+
+[data-icon="volume-4"] {
+    background-image: url('/static/icons/volume-4.svg');
+}
+
+[data-icon="volume-off"] {
+    background-image: url('/static/icons/volume-off.svg');
+}

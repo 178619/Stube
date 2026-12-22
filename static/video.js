@@ -144,6 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
         head.textContent = t
         const closer = document.createElement('button')
         closer.classList.add('closer')
+        closer.dataset.icon = 'close'
         closer.addEventListener('click', (e) => {
             if (e.button != 0) return
             removeMenus()
@@ -522,7 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             musicLoopMode = null
             video.loop = false
-            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/loop-off.svg)'
+            document.getElementById("loop").dataset.icon = 'loop-off'
             oneAlert('Repeat: Off')
         } else if (musicLoopMode == 'repeat') {
             if (isMusic) Array.from(document.querySelectorAll('#playlist > a:not(.playing)')).map((v)=>[v, Math.random()]).sort(([v1, a1], [v2, a2])=>a1-a2).map(([v])=>v).forEach((v) => {
@@ -530,17 +531,17 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             musicLoopMode = 'random'
             video.loop = false
-            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/loop-random.svg)'
+            document.getElementById("loop").dataset.icon = 'loop-random'
             oneAlert('Repeat: Random')
         } else if (!video.loop) {
             musicLoopMode = null
             video.loop = true
-            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/loop-one.svg)'
+            document.getElementById("loop").dataset.icon = 'loop-one'
             oneAlert('Repeat: One')
         } else {
             musicLoopMode = 'repeat'
             video.loop = false
-            document.getElementById("loop").style.backgroundImage = 'url(/static/icons/loop-on.svg)'
+            document.getElementById("loop").dataset.icon = 'loop-on'
             oneAlert('Repeat: All')
         }
     })
@@ -704,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('playspeed').style.display = ''
             document.getElementById('embedlink').style.display = ''
             document.getElementById('filelink').style.display = ''
-            document.getElementById("collapse").style.backgroundImage = 'url(/static/icons/menu-open.svg)'
+            document.getElementById("collapse").dataset.icon = 'menu-open'
         } else {
             document.getElementById('current').style.display = ''
             if (video.textTracks.length) document.getElementById('captions').style.display = 'block'
@@ -712,7 +713,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('playspeed').style.display = 'block'
             document.getElementById('embedlink').style.display = 'block'
             document.getElementById('filelink').style.display = 'block'
-            document.getElementById("collapse").style.backgroundImage = 'url(/static/icons/menu-close.svg)'
+            document.getElementById("collapse").dataset.icon = 'menu-close'
         }
     })
     document.getElementById('fullscreen').addEventListener('click', (e) => {
@@ -742,14 +743,14 @@ document.addEventListener('DOMContentLoaded', () => {
         let cts = getTimeString(video.currentTime) + ' / ' + getTimeString(video.duration)
         if (document.getElementById("current").textContent != cts) document.getElementById("current").textContent = cts
         if (!!(video.currentTime > 0 && !video.paused && !video.ended && video.readyState > 2)) {
-            document.getElementById("center").style.backgroundImage = 'url(/static/icons/pause.svg)'
-            document.getElementById("play-pause").style.backgroundImage = 'url(/static/icons/pause.svg)'
+            document.getElementById("center").dataset.icon = 'pause'
+            document.getElementById("play-pause").dataset.icon = 'pause'
         } else if (video.currentTime == video.duration) {
-            document.getElementById("center").style.backgroundImage = 'url(/static/icons/replay.svg)'
-            document.getElementById("play-pause").style.backgroundImage = 'url(/static/icons/replay.svg)'
+            document.getElementById("center").dataset.icon = 'replay'
+            document.getElementById("play-pause").dataset.icon = 'replay'
         } else {
-            document.getElementById("center").style.backgroundImage = 'url(/static/icons/play.svg)'
-            document.getElementById("play-pause").style.backgroundImage = 'url(/static/icons/play.svg)'
+            document.getElementById("center").dataset.icon = 'play'
+            document.getElementById("play-pause").dataset.icon = 'play'
         }
         const textTracks = Array.from(video.textTracks).filter(v => v.mode=='showing')
         if (!textTracks.length) document.querySelectorAll('#mask cue').forEach(c => c.remove())
@@ -832,9 +833,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById("volume").style.backgroundImage = `linear-gradient(to right, rgba(0,0,0,0) 6px, var(--main-color) 6px calc(6px + ${video.volume * 100}% - 12px * ${video.volume}), rgba(191,191,191,0.5) calc(6px + ${video.volume * 100}% - 12px * ${video.volume}) calc(100% - 6px), rgba(0,0,0,0) calc(100% - 6px))`
         document.getElementById("volume").value = video.volume
         if (video.muted) {
-            document.getElementById("volume-icon").style.backgroundImage = 'url(/static/icons/volume-off.svg)'
+            document.getElementById("volume-icon").dataset.icon = 'volume-off'
         } else {
-            document.getElementById("volume-icon").style.backgroundImage = `url(/static/icons/volume-${Math.ceil(video.volume * 4)}.svg)`
+            document.getElementById("volume-icon").dataset.icon = `volume-${Math.ceil(video.volume * 4)}`
         }
         oneAlert('Volume: ' + (video.muted ? 'Muted' : Math.floor(video.volume * 100) + '%'))
     }
@@ -1018,7 +1019,7 @@ document.addEventListener('DOMContentLoaded', () => {
     listBar.id = 'listBar'
     listBar.classList.add('invert-light')
     const likeButton = document.createElement('button')
-    likeButton.id = 'like'
+    likeButton.id = likeButton.dataset.icon = 'like'
     likeButton.addEventListener('click', () => {
         const ref = location.pathname.slice(3)
         const likeListID = JSON.parse(localStorage.getItem('User')).like
@@ -1035,7 +1036,7 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem(likeListID, JSON.stringify(likeList))
     })
     const dislikeButton = document.createElement('button')
-    dislikeButton.id = 'dislike'
+    dislikeButton.id = dislikeButton.dataset.icon = 'dislike'
     dislikeButton.addEventListener('click', () => {
         const ref = location.pathname.slice(3)
         const dislikeListID = JSON.parse(localStorage.getItem('User')).dislike
@@ -1070,7 +1071,7 @@ document.addEventListener('DOMContentLoaded', () => {
     listText.innerHTML = 'Playlist'
     const listbuttonView = document.createElement('div')
     const clearButton = document.createElement('button')
-    clearButton.classList.add('button-clear')
+    clearButton.dataset.icon = 'delete'
     clearButton.addEventListener('click', () => {
         if (!window.confirm("Are you sure you want to delete all of your playlists?")) return
         const userData = JSON.parse(localStorage.getItem('User'))
@@ -1079,7 +1080,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePlaylists(listNavView)
     })
     const createButton = document.createElement('button')
-    createButton.classList.add('button-create')
+    createButton.dataset.icon = 'playlist-create'
     createButton.addEventListener('click', () => {
         const newListId = createPlaylist()
         const userData = JSON.parse(localStorage.getItem('User'))
@@ -1088,13 +1089,13 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePlaylists(listNavView)
     })
     const unfilterButton = document.createElement('button')
-    unfilterButton.classList.add('button-unfilter')
+    unfilterButton.dataset.icon = 'play-all'
     unfilterButton.addEventListener('click', () => {
         currentPlaylist = null
         updateVisibility()
     })
     const closeButton = document.createElement('button')
-    closeButton.classList.add('button-close')
+    closeButton.dataset.icon = 'close'
     closeButton.addEventListener('click', () => playlistNavigator.classList.add('hidden'))
     listbuttonView.appendChild(clearButton)
     listbuttonView.appendChild(createButton)
@@ -1123,7 +1124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         textView.appendChild(itemTitle)
         textView.appendChild(itemDate)
         const deleteButton = document.createElement('button')
-        deleteButton.classList.add('button-delete')
+        deleteButton.dataset.icon = 'playlist-delete'
         deleteButton.addEventListener('click', () => {
             if (!window.confirm("Are you sure you want to delete this playlist?")) return
             const userData = JSON.parse(localStorage.getItem('User'))
@@ -1139,9 +1140,9 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem(listId, JSON.stringify(listData))
             updatePlaylists(listNavView)
         })
-        editButton.classList.add('button-edit')
+        editButton.dataset.icon = 'rename'
         const addOrRemoveButton = document.createElement('button')
-        addOrRemoveButton.classList.add(items.includes(location.pathname.slice(3)) ? 'button-remove' : 'button-add')
+        addOrRemoveButton.dataset.icon = items.includes(location.pathname.slice(3)) ? 'remove' : 'add'
         addOrRemoveButton.addEventListener('click', () => {
             if (!items.includes(location.pathname.slice(3))) {
                 items.push(location.pathname.slice(3))
@@ -1153,7 +1154,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updatePlaylists(listNavView)
         })
         const playButton = document.createElement('button')
-        playButton.classList.add('button-play')
+        playButton.dataset.icon = 'play'
         playButton.addEventListener('click', () => {
             currentPlaylist = items
             updateVisibility()
@@ -1176,6 +1177,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const playlistButton = document.createElement('button')
     playlistButton.id = 'editPlaylist'
+    playlistButton.dataset.icon = 'playlist'
     playlistButton.addEventListener('click', () => {
         updatePlaylists(listNavView)
         playlistNavigator.classList.remove('hidden')

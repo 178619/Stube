@@ -450,7 +450,7 @@ details.description {
 
 #mask > button {
     position: absolute;
-    background: none;
+    background-color: transparent;
     left: 0;
     top: 0;
     right: 0;
@@ -468,20 +468,17 @@ details.description {
 #mask > button#left {
     width: 64px;
     height: 64px;
-    background-image: url('/static/icons/previous.svg');
     right: 384px;
 }
 
 #mask > button#center {
     width: 96px;
     height: 96px;
-    background-image: url('/static/icons/play.svg');
 }
 
 #mask > button#right {
     width: 64px;
     height: 64px;
-    background-image: url('/static/icons/next.svg');
     left: 384px;
 }
 
@@ -616,14 +613,6 @@ details.description {
     background-size: 87.5%;
 }
 
-#mask #control #play-pause {
-    background-image: url('/static/icons/play.svg');
-}
-
-#mask #control #loop {
-    background-image: url('/static/icons/loop-off.svg');
-}
-
 #mask #control #current {
     align-self: center;
     margin-left: 4px;
@@ -632,40 +621,15 @@ details.description {
     color: #DFDFDF;
 }
 
-#mask #control #volume-icon {
-    background-image: url('/static/icons/volume-4.svg');
-}
-
 #mask #control #volume {
     width: 80px;
-}
-
-#mask #control #captions {
-    background-image: url('/static/icons/caption.svg');
-}
-
-#mask #control #screenshot {
-    background-image: url('/static/icons/screenshot.svg');
-}
-
-#mask #control #playspeed {
-    background-image: url('/static/icons/playspeed.svg');
-}
-
-#mask #control #embedlink {
-    background-image: url('/static/icons/embed.svg');
 }
 
 #player.embed #embedlink {
     display: none !important;
 }
 
-#mask #control #filelink {
-    background-image: url('/static/icons/download.svg');
-}
-
 #mask #control #collapse {
-    background-image: url('/static/icons/menu-open.svg');
     display: none;
 }
 
@@ -749,8 +713,7 @@ details.description {
     position: absolute;
     right: 8px;
     top: 8px;
-    background: none;
-    background-image: url('/static/icons/close.svg');
+    background-color: transparent;
     background-size: contain;
     cursor: pointer;
 }
@@ -1032,18 +995,6 @@ nav > #range {
     background-size: 87.5%;
 }
 
-#player #listBar button#like {
-    background-image: url(/static/icons/like.svg);
-}
-
-#player #listBar button#dislike {
-    background-image: url(/static/icons/dislike.svg);
-}
-
-#player #listBar button#editPlaylist {
-    background-image: url(/static/icons/playlist.svg);
-}
-
 #playlistNavigator {
     position: fixed;
     z-index: 1200;
@@ -1145,42 +1096,6 @@ nav > #range {
     padding-right: 12px;
 }
 
-.button-clear {
-    background-image: url('/static/icons/delete.svg')
-}
-
-.button-create {
-    background-image: url('/static/icons/playlist-create.svg')
-}
-
-.button-unfilter {
-    background-image: url('/static/icons/play-all.svg')
-}
-
-.button-close {
-    background-image: url('/static/icons/close.svg')
-}
-
-.button-delete {
-    background-image: url('/static/icons/playlist-delete.svg')
-}
-
-.button-edit {
-    background-image: url('/static/icons/rename.svg')
-}
-
-.button-add {
-    background-image: url('/static/icons/add.svg')
-}
-
-.button-remove {
-    background-image: url('/static/icons/remove.svg')
-}
-
-.button-play {
-    background-image: url('/static/icons/play.svg')
-}
-
 #dirview {
     background: var(--playlist-background-color);
     width: max(75vw, 648px);
@@ -1232,12 +1147,4 @@ nav > #range {
     height: 32px;
     background-size: 32px;
     background-repeat: no-repeat;
-}
-
-[data-icon="information"] {
-    background-image: url('/static/icons/information.svg');
-}
-
-[data-icon="download"] {
-    background-image: url('/static/icons/download.svg');
 }
