@@ -171,3 +171,11 @@ func getFileType(fp string) FileType {
 	}
 	return FileType{}
 }
+
+func IsArchive(ft FileType) bool {
+	return ft.MediaType == ARCHIVE || ft.MIMEType == EXTENSIONS["EPUB"].MIMEType
+}
+
+func IsZip(ft FileType) bool {
+	return ft.MIMEType == EXTENSIONS["ZIP"].MIMEType || ft.MIMEType == EXTENSIONS["EPUB"].MIMEType
+}

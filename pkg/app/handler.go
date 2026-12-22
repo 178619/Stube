@@ -182,8 +182,7 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if p.Archive != nil {
-		switch p.Archive.FileType.MIMEType {
-		case media.EXTENSIONS["ZIP"].MIMEType:
+		if media.IsZip(p.Archive.FileType) {
 			z, err := zip.OpenReader(p.Archive.Real)
 			if err != nil && err != zip.ErrInsecurePath {
 				w.WriteHeader(500)
@@ -206,10 +205,9 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Disposition", "attachment; filename=\""+p.Base+"\"")
 			io.Copy(w, f)
 			return
-		default:
-			w.WriteHeader(422)
-			return
 		}
+		w.WriteHeader(422)
+		return
 	}
 	if p.FileType.MIMEType != "" {
 		w.Header().Set("Content-Type", string(p.FileType.MIMEType))
