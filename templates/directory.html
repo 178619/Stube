@@ -17,53 +17,38 @@
                     </a>
                 {{ end }}
                 {{ range $p := .Paths }}
-                    {{ if eq $p.FileType.MediaType "DIRECTORY" }}
-                        <a href="/d/{{ $p.Virtual }}">
-                            <img src="/static/icons/directory.svg" alt="DIRECTORY" class="invert-light">
-                            <h1>{{ $p.Base }}</h1>
-                        </a>
-                    {{ else if eq $p.FileType.MediaType "VIDEO" }}
-                        <a href="/v/{{ $p.Virtual }}">
-                            <img src="/static/icons/video.svg" alt="VIDEO" class="invert-light">
-                            <h1>{{ $p.Base }}</h1>
-                            <h2><form action="/n/{{ $p.Virtual }}" method="get">
-                                <input type="submit" value="metadata">
+                    <a
+                        {{      if eq $p.FileType.MediaType "DIRECTORY" }} href="/d/{{ $p.Virtual }}"
+                        {{ else if $p.Archive }}
+                        {{ else if eq $p.FileType.MediaType "VIDEO"     }} href="/v/{{ $p.Virtual }}"
+                        {{ else if eq $p.FileType.MediaType "AUDIO"     }} href="/v/{{ $p.Virtual }}"
+                        {{ else if eq $p.FileType.MediaType "IMAGE"     }} href="/i/{{ $prefix }}"
+                        {{ else if eq $p.FileType.MediaType "ARCHIVE"   }} href="/d/{{ $p.Virtual }}"
+                        {{ end }}
+                    >
+                        <img 
+                            {{      if eq $p.FileType.MediaType "DIRECTORY" }} src="/static/icons/directory.svg"
+                            {{ else if eq $p.FileType.MediaType "VIDEO"     }} src="/static/icons/video.svg"
+                            {{ else if eq $p.FileType.MediaType "AUDIO"     }} src="/static/icons/audio.svg"
+                            {{ else if eq $p.FileType.MediaType "IMAGE"     }} src="/static/icons/image.svg"
+                            {{ else if eq $p.FileType.MediaType "CAPTION"   }} src="/static/icons/caption.svg"
+                            {{ else if eq $p.FileType.MediaType "DOCUMENT"  }} src="/static/icons/document.svg"
+                            {{ else if eq $p.FileType.MediaType "ARCHIVE"   }} src="/static/icons/archive.svg"
+                            {{ else                                         }} src="/static/icons/unknown.svg"
+                            {{ end }}
+                            alt="{{$p.FileType.MediaType}}" class="invert-light">
+                        <h1>{{ $p.Base }}</h1>
+                        {{ if $p.Archive }}{{ else if eq $p.FileType.MediaType "VIDEO" "AUDIO" }}
+                            <h2><form action="/n/{{ $p.Virtual }}" method="GET">
+                                <input type="submit" class="invert-light" data-icon="information" value="metadata">
                             </form></h2>
-                        </a>
-                    {{ else if eq $p.FileType.MediaType "AUDIO" }}
-                        <a href="/v/{{ $p.Virtual }}">
-                            <img src="/static/icons/audio.svg" alt="AUDIO" class="invert-light">
-                            <h1>{{ $p.Base }}</h1>
-                            <h2><form action="/n/{{ $p.Virtual }}" method="get">
-                                <input type="submit" value="metadata">
+                        {{ end }}
+                        {{ if ne $p.FileType.MediaType "DIRECTORY" }}
+                            <h2><form action="/f/{{ $p.Virtual }}" method="GET">
+                                <input type="submit" class="invert-light" data-icon="download" value="download">
                             </form></h2>
-                        </a>
-                    {{ else if eq $p.FileType.MediaType "IMAGE" }}
-                        <a href="/i/{{ $prefix }}">
-                            <img src="/static/icons/image.svg" alt="IMAGE" class="invert-light">
-                            <h1>{{ $p.Base }}</h1>
-                        </a>
-                    {{ else if eq $p.FileType.MediaType "CAPTION" }}
-                        <a href="/f/{{ $p.Virtual }}">
-                            <img src="/static/icons/caption.svg" alt="CAPTION" class="invert-light">
-                            <h1>{{ $p.Base }}</h1>
-                        </a>
-                    {{ else if eq $p.FileType.MediaType "DOCUMENT" }}
-                        <a href="/f/{{ $p.Virtual }}">
-                            <img src="/static/icons/document.svg" alt="DOCUMENT" class="invert-light">
-                            <h1>{{ $p.Base }}</h1>
-                        </a>
-                    {{ else if eq $p.FileType.MediaType "ARCHIVE" }}
-                        <a href="/f/{{ $p.Virtual }}">
-                            <img src="/static/icons/archive.svg" alt="ARCHIVE" class="invert-light">
-                            <h1>{{ $p.Base }}</h1>
-                        </a>
-                    {{ else }}
-                        <a href="/f/{{ $p.Virtual }}">
-                            <img src="/static/icons/unknown.svg" alt="{{ $p.FileType.MediaType }}" class="invert-light">
-                            <h1>{{ $p.Base }}</h1>
-                        </a>
-                    {{ end }}
+                        {{ end }}
+                    </a>
                 {{ end }}
             </div>
         </main>

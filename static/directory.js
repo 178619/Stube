@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.title = dom.title
     }
     const clickHandler = (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !e.currentTarget?.pathname?.startsWith('/d/')) return
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.target.closest('form') || !e.currentTarget?.pathname?.startsWith('/d/')) return
         e.preventDefault()
         const pathname = e.currentTarget.pathname
         update(pathname).then(() => window.history.pushState(null, null, window.location.origin + pathname)).catch(() => window.location.href = window.location.origin + pathname)

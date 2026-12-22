@@ -1,10 +1,14 @@
 package app
 
 import (
+	"archive/zip"
 	"encoding/json"
+	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"path"
+	"strings"
 
 	"github.com/178619/stube/pkg/media"
 	"github.com/gorilla/mux"
@@ -177,6 +181,36 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 		return
 	}
+	if p.Archive != nil {
+		switch p.Archive.FileType.MIMEType {
+		case media.EXTENSIONS["ZIP"].MIMEType:
+			z, err := zip.OpenReader(p.Archive.Real)
+			if err != nil && err != zip.ErrInsecurePath {
+				w.WriteHeader(500)
+				return
+			}
+			defer z.Close()
+			zp, _ := strings.CutPrefix(p.Real, p.Archive.Real)
+			f, err := z.Reader.Open(zp[1:])
+			if err != nil {
+				w.WriteHeader(500)
+				return
+			}
+			defer f.Close()
+			if p.FileType.MIMEType != "" {
+				w.Header().Set("Content-Type", string(p.FileType.MIMEType))
+			}
+			if s, err := f.Stat(); err == nil {
+				w.Header().Set("Content-Length", fmt.Sprintf("%d", s.Size()))
+			}
+			w.Header().Set("Content-Disposition", "attachment; filename=\""+p.Base+"\"")
+			io.Copy(w, f)
+			return
+		default:
+			w.WriteHeader(422)
+			return
+		}
+	}
 	if p.FileType.MIMEType != "" {
 		w.Header().Set("Content-Type", string(p.FileType.MIMEType))
 	}
@@ -265,7 +299,7 @@ func (a *App) infoHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/n/%s", id)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	p, ok := a.Library.Index(id)
-	if !ok {
+	if !ok || p.FileType.MediaType == media.ARCHIVE {
 		files := a.Library.Children(id)
 		if len(files) > 0 {
 			d := []FileData{}

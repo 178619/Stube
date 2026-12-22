@@ -91,12 +91,14 @@ func handleAdd(a *App, fp string) {
 func handleRemove(a *App, fp string) {
 	fp = filepath.ToSlash(fp)
 	if p, ok := a.Library.Path(fp); ok {
-		if p.FileType.MediaType == media.DIRECTORY {
+		if p.FileType.MediaType == media.DIRECTORY || p.FileType.MediaType == media.ARCHIVE {
 			if err := a.Library.RemovePath(fp); err != nil {
 				log.Println("watcher:", err)
 				return
 			}
-			a.Watcher.Remove(fp)
+			if p.FileType.MediaType == media.DIRECTORY {
+				a.Watcher.Remove(fp)
+			}
 			return
 		}
 	}

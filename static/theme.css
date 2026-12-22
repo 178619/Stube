@@ -1225,6 +1225,19 @@ nav > #range {
 
 #dirview :is(input[type="button"], input[type="submit"], input[type="reset"], button) {
     background-color: transparent;
-    color: inherit;
-    cursor: alias;
+    color: transparent;
+    font-size: 0;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    background-size: 32px;
+    background-repeat: no-repeat;
+}
+
+[data-icon="information"] {
+    background-image: url('/static/icons/information.svg');
+}
+
+[data-icon="download"] {
+    background-image: url('/static/icons/download.svg');
 }

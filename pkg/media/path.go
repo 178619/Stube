@@ -6,4 +6,5 @@ type Path struct {
 	Virtual  string
 	FileType FileType
 	Base     string
+	Archive  *Path
 }

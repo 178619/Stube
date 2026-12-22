@@ -1,6 +1,7 @@
 package media
 
 import (
+	"archive/zip"
 	"errors"
 	"log"
 	"os"
@@ -127,6 +128,9 @@ func (lib *Library) RemovePath(fp string) error {
 		return errors.New("media: path not found")
 	}
 	delete(lib.paths, fp)
+	if p.FileType.MediaType == ARCHIVE {
+		delete(lib.index, p.Virtual)
+	}
 	prefix := fp + "/"
 	for id, sp := range lib.paths {
 		if strings.HasPrefix(sp.Real, prefix) {
@@ -214,6 +218,70 @@ func (lib *Library) parse(p *Path, base string, t MediaType) error {
 	return nil
 }
 
+func (lib *Library) addArchiveDir(np *Path, name string) error {
+	return lib.addPath(&Path{
+		Real:     path.Join(np.Real, name),
+		Virtual:  path.Join(np.Virtual, name),
+		Base:     path.Base(name),
+		FileType: DIR,
+		Archive:  np,
+	})
+}
+
+func (lib *Library) addZip(np *Path) error {
+	z, err := zip.OpenReader(np.Real)
+	if err != nil && err != zip.ErrInsecurePath {
+		return err
+	}
+	defer z.Close()
+	for _, f := range z.File {
+		name := strings.ReplaceAll(f.Name, `\`, `/`)
+		if !filepath.IsLocal(name) {
+			log.Printf("Warning: %s has path %s trying to escape, skipped", np.Real, name)
+			continue
+		}
+		n := f.FileInfo()
+		r := path.Join(np.Real, name)
+		if n.IsDir() {
+			if _, ok := lib.paths[r]; ok {
+				continue
+			}
+			err := lib.addArchiveDir(np, name)
+			if err != nil {
+				log.Println("Warning: Failed to add", r)
+				continue
+			}
+			log.Println("Added Path:", r)
+		} else {
+			p := &Path{
+				Real:     r,
+				Virtual:  path.Join(np.Virtual, name),
+				Base:     path.Base(name),
+				FileType: getFileTypeFromExtension(name),
+				Archive:  np,
+			}
+			err := lib.addPath(p)
+			if err != nil {
+				log.Println("Warning: Failed to add", r)
+				continue
+			}
+			lib.index[p.Virtual] = p
+			log.Println("Added:", r)
+		}
+		d := name
+		for {
+			d = path.Dir(d)
+			if d == "." {
+				break
+			}
+			if _, ok := lib.paths[path.Join(np.Real, d)]; !ok {
+				lib.addArchiveDir(np, d)
+			}
+		}
+	}
+	return nil
+}
+
 // Add adds a single file from a given file path.
 func (lib *Library) Add(fp string) error {
 	lib.mu.Lock()
@@ -242,6 +310,12 @@ func (lib *Library) Add(fp string) error {
 		return err
 	}
 	lib.index[np.Virtual] = np
+	if t.MIMEType == EXTENSIONS["ZIP"].MIMEType {
+		err := lib.addZip(np)
+		if err != nil {
+			log.Println("Warning: Failed to read", fp)
+		}
+	}
 	log.Println("Added:", fp)
 	return nil
 }
@@ -333,7 +407,7 @@ func (lib *Library) Directories() []*Path {
 	defer lib.mu.RUnlock()
 	d := []*Path{}
 	for _, v := range lib.paths {
-		if v.FileType.MediaType != DIRECTORY {
+		if v.FileType.MediaType != DIRECTORY || v.Archive != nil {
 			continue
 		}
 		d = append(d, v)
