@@ -32,17 +32,17 @@ var DIR = FileType{
 }
 
 var EXTENSIONS = map[string]FileType{
-	"7Z":    {ARCHIVE, "application/x-7z-compressed"},
+	"7Z":    {MIMEType: "application/x-7z-compressed"}, // ARCHIVE
 	"APNG":  {IMAGE, "image/apng"},
 	"AVI":   {VIDEO, "video/x-msvideo"},
 	"BMP":   {IMAGE, "image/bmp"},
 	"CSS":   {DOCUMENT, "text/css"},
 	"DOC":   {MIMEType: "application/msword"},
-	"DOCX":  {ARCHIVE, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
-	"EPUB":  {ARCHIVE, "application/epub+zip"},
+	"DOCX":  {MIMEType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
+	"EPUB":  {MIMEType: "application/epub+zip"},
 	"FLAC":  {AUDIO, "audio/flac"},
 	"GIF":   {IMAGE, "image/gif"},
-	"GZ":    {ARCHIVE, "application/gzip"},
+	"GZ":    {MIMEType: "application/gzip"}, // ARCHIVE
 	"HTM":   {DOCUMENT, "text/html"},
 	"HTML":  {DOCUMENT, "text/html"},
 	"ICO":   {IMAGE, "image/vnd.microsoft.icon"},
@@ -50,7 +50,7 @@ var EXTENSIONS = map[string]FileType{
 	"JSON":  {DOCUMENT, "application/json"},
 	"JPEG":  {IMAGE, "image/jpeg"},
 	"JPG":   {IMAGE, "image/jpeg"},
-	"LZH":   {ARCHIVE, "application/x-lzh-compressed"},
+	"LZH":   {MIMEType: "application/x-lzh-compressed"}, // ARCHIVE
 	"M4A":   {AUDIO, "audio/mp4"},
 	"M4B":   {AUDIO, "audio/mp4"}, // audio/x-m4b
 	"M4P":   {AUDIO, "audio/mp4"}, // audio/x-m4p
@@ -59,9 +59,9 @@ var EXTENSIONS = map[string]FileType{
 	"MOV":   {VIDEO, "video/quicktime"},
 	"MP3":   {AUDIO, "audio/mpeg"},
 	"MP4":   {VIDEO, "video/mp4"},
-	"ODP":   {ARCHIVE, "application/vnd.oasis.opendocument.presentation"},
-	"ODS":   {ARCHIVE, "application/vnd.oasis.opendocument.spreadsheet"},
-	"ODT":   {ARCHIVE, "application/vnd.oasis.opendocument.text"},
+	"ODP":   {MIMEType: "application/vnd.oasis.opendocument.presentation"},
+	"ODS":   {MIMEType: "application/vnd.oasis.opendocument.spreadsheet"},
+	"ODT":   {MIMEType: "application/vnd.oasis.opendocument.text"},
 	"OGA":   {AUDIO, "audio/ogg"},
 	"OGG":   {AUDIO, "audio/ogg"}, // ambiguous
 	"OGV":   {VIDEO, "video/ogg"},
@@ -70,11 +70,11 @@ var EXTENSIONS = map[string]FileType{
 	"PDF":   {DOCUMENT, "application/pdf"},
 	"PNG":   {IMAGE, "image/png"},
 	"PPT":   {MIMEType: "application/vnd.ms-powerpoint"},
-	"PPTX":  {ARCHIVE, "application/vnd.openxmlformats-officedocument.presentationml.presentation"},
-	"RAR":   {ARCHIVE, "application/vnd.rar"},
+	"PPTX":  {MIMEType: "application/vnd.openxmlformats-officedocument.presentationml.presentation"},
+	"RAR":   {MIMEType: "application/vnd.rar"},
 	"SVG":   {IMAGE, "image/svg+xml"},
-	"TAR":   {ARCHIVE, "application/x-tar"},
-	"TGZ":   {ARCHIVE, "application/gzip"},
+	"TAR":   {MIMEType: "application/x-tar"}, // ARCHIVE
+	"TGZ":   {MIMEType: "application/gzip"},  // ARCHIVE
 	"TIF":   {IMAGE, "image/tiff"},
 	"TIFF":  {IMAGE, "image/tiff"},
 	"TTF":   {MIMEType: "font/ttf"},
@@ -89,7 +89,7 @@ var EXTENSIONS = map[string]FileType{
 	"WOFF":  {MIMEType: "font/woff"},
 	"WOFF2": {MIMEType: "font/woff2"},
 	"XLS":   {MIMEType: "application/vnd.ms-excel"},
-	"XLSX":  {ARCHIVE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
+	"XLSX":  {MIMEType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"},
 	"ZIP":   {ARCHIVE, "application/zip"},
 }
 
@@ -138,8 +138,7 @@ func match(b []byte, s []byte) bool {
 	return true
 }
 
-// getFileType returns FileType from a given file path.
-func getFileType(fp string) FileType {
+func getFileTypeFromExtension(fp string) FileType {
 	name := path.Base(fp)
 	idx := strings.LastIndex(name, ".")
 	if idx != -1 {
@@ -147,6 +146,10 @@ func getFileType(fp string) FileType {
 			return e
 		}
 	}
+	return FileType{}
+}
+
+func getFileTypeFromContent(fp string) FileType {
 	b, err := read(fp, 8)
 	if err == nil {
 		for i := range SIGNATURES {
@@ -154,6 +157,17 @@ func getFileType(fp string) FileType {
 				return SIGNATURES[i].FileType
 			}
 		}
+	}
+	return FileType{}
+}
+
+// getFileType returns FileType from a given file path.
+func getFileType(fp string) FileType {
+	if t := getFileTypeFromExtension(fp); t.MIMEType != "" {
+		return t
+	}
+	if t := getFileTypeFromContent(fp); t.MIMEType != "" {
+		return t
 	}
 	return FileType{}
 }
