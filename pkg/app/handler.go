@@ -69,6 +69,15 @@ type ErrorResponse struct {
 	Error  ErrorData `json:"error"`
 }
 
+func getId(r *http.Request) string {
+	vars := mux.Vars(r)
+	id := vars["id"]
+	if prefix, ok := vars["prefix"]; ok {
+		id = path.Join(prefix, id)
+	}
+	return id
+}
+
 func (a *App) executeTemplate(w http.ResponseWriter, name string, data any) {
 	err := a.Templates.ExecuteTemplate(w, name, data)
 	if err != nil {
@@ -94,11 +103,7 @@ func (a *App) homeHandler(w http.ResponseWriter, r *http.Request) {
 
 // HTTP handler for /v/id
 func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	id := vars["id"]
-	if prefix, ok := vars["prefix"]; ok {
-		id = path.Join(prefix, id)
-	}
+	id := getId(r)
 	log.Printf("/v/%s", id)
 	playing, ok := a.Library.Video(id)
 	if !ok {
@@ -120,11 +125,7 @@ func (a *App) pageHandler(w http.ResponseWriter, r *http.Request) {
 
 // HTTP handler for /m/id
 func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	id := vars["id"]
-	if prefix, ok := vars["prefix"]; ok {
-		id = path.Join(prefix, id)
-	}
+	id := getId(r)
 	log.Printf("/m/%s", id)
 	playing, ok := a.Library.Video(id)
 	if !ok {
@@ -146,11 +147,7 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 
 // HTTP handler for /e/id
 func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	id := vars["id"]
-	if prefix, ok := vars["prefix"]; ok {
-		id = path.Join(prefix, id)
-	}
+	id := getId(r)
 	log.Printf("/e/%s", id)
 	playing, ok := a.Library.Video(id)
 	if !ok {
@@ -170,11 +167,7 @@ func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 
 // HTTP handler for /f/id
 func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	id := vars["id"]
-	if prefix, ok := vars["prefix"]; ok {
-		id = path.Join(prefix, id)
-	}
+	id := getId(r)
 	log.Printf("/f/%s", id)
 	p, ok := a.Library.Index(id)
 	if !ok {
@@ -218,11 +211,7 @@ func (a *App) fileHandler(w http.ResponseWriter, r *http.Request) {
 
 // HTTP handler for /t/id
 func (a *App) thumbHandler(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	id := vars["id"]
-	if prefix, ok := vars["prefix"]; ok {
-		id = path.Join(prefix, id)
-	}
+	id := getId(r)
 	log.Printf("/t/%s", id)
 	m, ok := a.Library.Video(id)
 	if !ok {
@@ -241,11 +230,7 @@ func (a *App) thumbHandler(w http.ResponseWriter, r *http.Request) {
 
 // HTTP handler for /i/id
 func (a *App) imageHandler(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	prefix, ok := vars["prefix"]
-	if !ok {
-		prefix = ""
-	}
+	prefix := getId(r)
 	log.Printf("/i/%s", prefix)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	a.executeTemplate(w, "image.html", &struct {
@@ -259,11 +244,7 @@ func (a *App) imageHandler(w http.ResponseWriter, r *http.Request) {
 
 // HTTP handler for /d/prefix
 func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	prefix, ok := vars["prefix"]
-	if !ok {
-		prefix = ""
-	}
+	prefix := getId(r)
 	log.Printf("/d/%s", prefix)
 
 	dirs := a.Library.Children(prefix)
@@ -289,11 +270,7 @@ func (a *App) dirHandler(w http.ResponseWriter, r *http.Request) {
 
 // HTTP handler for /n/id
 func (a *App) infoHandler(w http.ResponseWriter, r *http.Request) {
-	vars := mux.Vars(r)
-	id := vars["id"]
-	if prefix, ok := vars["prefix"]; ok {
-		id = path.Join(prefix, id)
-	}
+	id := getId(r)
 	log.Printf("/n/%s", id)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	p, ok := a.Library.Index(id)
