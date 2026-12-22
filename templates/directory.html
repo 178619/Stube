@@ -48,6 +48,16 @@
                             <img src="/static/icons/caption.svg" alt="CAPTION" class="invert-light">
                             <h1>{{ $p.Base }}</h1>
                         </a>
+                    {{ else if eq $p.FileType.MediaType "DOCUMENT" }}
+                        <a href="/f/{{ $p.Virtual }}">
+                            <img src="/static/icons/document.svg" alt="DOCUMENT" class="invert-light">
+                            <h1>{{ $p.Base }}</h1>
+                        </a>
+                    {{ else if eq $p.FileType.MediaType "ARCHIVE" }}
+                        <a href="/f/{{ $p.Virtual }}">
+                            <img src="/static/icons/archive.svg" alt="ARCHIVE" class="invert-light">
+                            <h1>{{ $p.Base }}</h1>
+                        </a>
                     {{ else }}
                         <a href="/f/{{ $p.Virtual }}">
                             <img src="/static/icons/unknown.svg" alt="{{ $p.FileType.MediaType }}" class="invert-light">
