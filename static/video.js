@@ -835,7 +835,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (video.muted) {
             document.getElementById("volume-icon").dataset.icon = 'volume-off'
         } else {
-            document.getElementById("volume-icon").dataset.icon = `volume-${Math.ceil(video.volume * 4)}`
+            document.getElementById("volume-icon").dataset.icon = `volume-${Math.ceil(video.volume * 8)}`
         }
         oneAlert('Volume: ' + (video.muted ? 'Muted' : Math.floor(video.volume * 100) + '%'))
     }

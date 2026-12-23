@@ -77,7 +77,7 @@ input#search {
     background-size: 24px;
     background-position: 3px center;
     border: none;
-    border-bottom: 1px solid #7F7F7F;
+    border-bottom: 1px solid var(--date-color);
     height: 30px;
     color: var(--text-color);
     padding: 0;
@@ -1051,7 +1051,7 @@ nav > #range {
     background-position: center;
     transition: opacity 250ms, background-size 125ms;
     cursor: pointer;
-    margin-right: 4px;
+    margin-left: 4px;
 }
 
 @media (prefers-color-scheme: light) {
@@ -1066,8 +1066,9 @@ nav > #range {
 
 #playlistNavigator #playlistNavigatorBar {
     display: flex;
-    padding: 8px 12px;
+    padding: 10px 12px 10px 16px;
     justify-content: space-between;
+    border-bottom: 1px solid var(--date-color);
 }
 
 #playlistNavigator #playlistNavigatorBar h1 {
@@ -1080,7 +1081,7 @@ nav > #range {
 
 #playlistNavigator #playlistNavigatorView > div {
     display: flex;
-    padding: 10px;
+    padding: 12px;
     position: relative;
     min-height: 54px;
     border-top: 1px solid #000000;

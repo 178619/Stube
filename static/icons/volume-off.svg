@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -48 48 48">
-    <path d="M 8 -32 L 16 -32 L 24 -40 L 24 -8 L 16 -16 L 8 -16" fill="#FFFFFF" />
-    <path d="M 28 -30 L 40 -30 L 40 -26 L 28 -26" fill="#FFFFFF" />
-    <path d="M 28 -22 L 40 -22 L 40 -18 L 28 -18" fill="#FFFFFF" />
+    <path d="M 8-32 16-32 24-40 24-8 16-16 8-16" fill="#FFFFFF" />
+    <path d="M 28-30 40-30 40-26 28-26" fill="#FFFFFF" />
+    <path d="M 28-22 40-22 40-18 28-18" fill="#FFFFFF" />
 </svg>

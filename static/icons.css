@@ -170,6 +170,22 @@
     background-image: url('/static/icons/volume-4.svg');
 }
 
+[data-icon="volume-5"] {
+    background-image: url('/static/icons/volume-5.svg');
+}
+
+[data-icon="volume-6"] {
+    background-image: url('/static/icons/volume-6.svg');
+}
+
+[data-icon="volume-7"] {
+    background-image: url('/static/icons/volume-7.svg');
+}
+
+[data-icon="volume-8"] {
+    background-image: url('/static/icons/volume-8.svg');
+}
+
 [data-icon="volume-off"] {
     background-image: url('/static/icons/volume-off.svg');
 }
