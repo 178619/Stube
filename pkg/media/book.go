@@ -23,6 +23,7 @@ type Book struct {
 	Path      string
 	FileName  string
 	TOCHTML   *template.HTML
+	Spine     []string
 }
 
 type Container struct {
@@ -341,6 +342,19 @@ func ParseBook(p *Path, z *zip.ReadCloser) (*Book, error) {
 	if title == "" {
 		title = p.Base
 	}
+	spine := make([]string, len(r.Spine.Itemref))
+	for i, f := range r.Spine.Itemref {
+		for _, m := range r.Manifest.Item {
+			if m.Id == f.Idref {
+				spine[i] = path.Join(r.Root, m.Href)
+				break
+			}
+		}
+		if spine[i] == "" {
+			return nil, errors.New("book: reference does not resolve")
+		}
+	}
+
 	b := &Book{
 		ID:       p.Virtual,
 		Ref:      replacer.Replace(p.Virtual),
@@ -350,6 +364,7 @@ func ParseBook(p *Path, z *zip.ReadCloser) (*Book, error) {
 		Path:     p.Real,
 		FileName: p.Base,
 		TOCHTML:  &h,
+		Spine:    spine,
 	}
 	if cover != nil {
 		if c, err := cover.read(z, r.Root); err == nil {

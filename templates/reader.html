@@ -1,3 +1,4 @@
+{{ $ref := .Book.Ref }}
 <!DOCTYPE html>
 <html>
     <head>
@@ -5,9 +6,17 @@
         {{ template "head.html" }}
     </head>
     <body>
-        <nav><a href="/">Stube</a></nav>
-        <section id="viewer">
+        <nav>
+            <a href="/">Stube</a>
+            <button popovertarget="toc">TOC</button>
+        </nav>
+        <main>
+            {{range $i := .Book.Spine}}
+                <iframe id="{{$i}}" src="/o/{{$ref}}/{{$i}}" loading="lazy"></iframe>
+            {{end}}
+        </main>
+        <dialog id="toc" popover="auto">
             {{.Book.TOCHTML}}
-        </section>
+        </dialog>
     </body>
 </html>

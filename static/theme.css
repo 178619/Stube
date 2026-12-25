@@ -89,19 +89,21 @@ nav {
     color: var(--main-color);
     font-weight: bold;
     font-size: 20px;
-    text-indent: 20px;
-    line-height: 50px;
     width: 100%;
     height: 50px;
     background: var(--background-sub-color);
     box-shadow: 0 0 0 1px rgb(63, 63, 63), 0 0 2px 2px rgba(0, 0, 0, 0.25);
-    position: relative;
+    position: fixed;
     overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px;
+    top: 0;
 }
 
-nav > #album {
-    position: absolute;
-    right: 20px;
+nav + * {
+    margin-top: 60px;
 }
 
 nav > #search {
@@ -120,7 +122,6 @@ main {
     max-width: 1200px;
     margin-left: auto;
     margin-right: auto;
-    margin-top: 15px;
     white-space: nowrap;
 }
 
@@ -936,30 +937,6 @@ section#viewer img {
     height: 100%;
     max-width: 100%;
 }
-section#viewer a {
-    display: block;
-    padding: 10px;
-    position: relative;
-    margin: 12px;
-    background-color: var(--background-sub-color);
-    box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.25);
-    border-radius: 12px;
-    min-width: 300px;
-}
-section#viewer a:hover {
-    background-color: var(--playlist-background-color);
-    color: var(--playlist-hover-color);
-}
-section#viewer a:hover:visited {
-    color: var(--playlist-hover-visited-color);
-}
-section#viewer ol {
-    padding-left: 32px;
-    list-style-type: none;
-}
-section#viewer > ol {
-    padding-left: 0;
-}
 
 nav > #range {
     height: 30px;
@@ -1155,4 +1132,52 @@ nav > #range {
     height: 32px;
     background-size: 32px;
     background-repeat: no-repeat;
+}
+
+
+
+nav > button {
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+dialog#toc {
+    top: 51px;
+    margin-left: auto;
+    height: calc(100vh - 51px);
+    overflow-y: scroll;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    box-shadow: 0 0 0 1px rgb(63, 63, 63), 0 0 2px 2px rgba(0, 0, 0, 0.25);
+}
+dialog#toc a {
+    display: block;
+    padding: 10px;
+    position: relative;
+    margin: 12px;
+    background-color: var(--background-sub-color);
+    box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.25);
+    border-radius: 12px;
+    min-width: 300px;
+}
+dialog#toc a:hover {
+    background-color: var(--playlist-background-color);
+    color: var(--playlist-hover-color);
+}
+dialog#toc a:hover:visited {
+    color: var(--playlist-hover-visited-color);
+}
+dialog#toc ol {
+    padding-left: 32px;
+    list-style-type: none;
+}
+dialog#toc > ol {
+    padding-left: 0;
+}
+main:has(> iframe) {
+    margin-top: 50px;
+}
+main > iframe {
+    width: 100%;
+    height: calc(100vh - 50px);
 }
