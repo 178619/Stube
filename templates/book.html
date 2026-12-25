@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Stube</title>
+        {{ template "head.html" }}
+        <script type="application/javascript" src="/static/home.js"></script>
+    </head>
+    <body>
+        <nav><a href="/">Stube</a></nav>
+        <main>
+            <div id="homeview">
+                {{ range $m := .BookList }}
+                    <a href="/b/{{ $m.Ref }}" title="{{ $m.Title }}" name="{{ $m.ID }}" key="{{ $m.ID }}￨{{ $m.Title }}￨{{ $m.Creator }}">
+                        <img loading="lazy" {{ if $m.CoverType }} src="/t/{{ $m.Ref }}" {{ else }} src="/static/default.svg" class="invert-light" {{ end }}>
+                        <div>
+                            <h1>{{ $m.Title }}</h1>
+                            <h2>{{ $m.Creator }}</h2>
+                            <h2>{{ $m.Date }}</h2>
+                        </div>
+                    </a>
+                {{ end }}
+            </div>
+        </main>
+    </body>
+</html>

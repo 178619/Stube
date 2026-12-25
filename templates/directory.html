@@ -21,6 +21,7 @@
                         {{      if eq $p.FileType.MediaType "DIRECTORY" }} href="/d/{{ $p.Virtual }}"
                         {{ else if eq $p.FileType.MediaType "DOCUMENT"  }} href="/o/{{ $p.Virtual }}"
                         {{ else if $p.Archive }} {{ if eq $p.FileType.MediaType "VIDEO" "AUDIO" "IMAGE" }} href="/o/{{ $p.Virtual }}" {{ end }}
+                        {{ else if eq $p.FileType.MediaType "BOOK"      }} href="/b/{{ $p.Virtual }}"
                         {{ else if eq $p.FileType.MediaType "VIDEO"     }} href="/v/{{ $p.Virtual }}"
                         {{ else if eq $p.FileType.MediaType "AUDIO"     }} href="/v/{{ $p.Virtual }}"
                         {{ else if eq $p.FileType.MediaType "IMAGE"     }} href="/i/{{ $prefix }}"
@@ -34,6 +35,7 @@
                             {{ else if eq $p.FileType.MediaType "IMAGE"     }} src="/static/icons/image.svg"
                             {{ else if eq $p.FileType.MediaType "CAPTION"   }} src="/static/icons/caption.svg"
                             {{ else if eq $p.FileType.MediaType "DOCUMENT"  }} src="/static/icons/document.svg"
+                            {{ else if eq $p.FileType.MediaType "BOOK"      }} src="/static/icons/book.svg"
                             {{ else if eq $p.FileType.MediaType "ARCHIVE"   }} src="/static/icons/archive.svg"
                             {{ else                                         }} src="/static/icons/unknown.svg"
                             {{ end }}

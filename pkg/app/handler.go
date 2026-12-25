@@ -23,6 +23,11 @@ type PlayData struct {
 	Captions []*media.Caption
 }
 
+type BookData struct {
+	Book     *media.Book
+	BookList media.BookList
+}
+
 type MediaData struct {
 	ID          string           `json:"id,omitempty"`
 	Ref         string           `json:"ref,omitempty"`
@@ -101,6 +106,17 @@ func (a *App) homeHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	a.executeTemplate(w, "home.html", PlayData{
 		Playlist: a.Library.Playlist(),
+	})
+}
+
+// HTTP handler for /b
+func (a *App) bookIndexHandler(w http.ResponseWriter, r *http.Request) {
+	log.Printf("/b")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	a.executeTemplate(w, "book.html", struct {
+		BookList media.BookList
+	}{
+		BookList: a.Library.BookList(),
 	})
 }
 
@@ -252,23 +268,69 @@ func (a *App) inlineHandler(w http.ResponseWriter, r *http.Request) {
 	a.serveFile(w, r, p, true)
 }
 
+// HTTP handler for /b/id
+func (a *App) bookHandler(w http.ResponseWriter, r *http.Request) {
+	id := getId(r)
+	log.Printf("/b/%s", id)
+	book, ok := a.Library.Book(id)
+	if !ok {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(404)
+		a.executeTemplate(w, "reader.html", BookData{
+			Book:     &media.Book{ID: ""},
+			BookList: a.Library.BookList(),
+		})
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	a.executeTemplate(w, "reader.html", BookData{
+		Book:     book,
+		BookList: a.Library.BookList(),
+	})
+}
+
 // HTTP handler for /t/id
 func (a *App) thumbHandler(w http.ResponseWriter, r *http.Request) {
 	id := getId(r)
 	log.Printf("/t/%s", id)
-	m, ok := a.Library.Video(id)
+	m, ok := a.Library.Index(id)
 	if !ok {
 		w.WriteHeader(404)
 		return
 	}
-	w.Header().Set("Cache-Control", "public, max-age=7776000")
-	if m.ThumbType == "" {
-		w.Header().Set("Content-Type", "image/png")
-		http.ServeFile(w, r, "static/default.png")
-	} else {
+	switch m.FileType.MediaType {
+	case media.VIDEO, media.AUDIO:
+		m, ok := a.Library.Video(id)
+		if !ok {
+			w.WriteHeader(500)
+			return
+		}
+		if m.ThumbType == "" {
+			break
+		}
+		w.Header().Set("Cache-Control", "public, max-age=7776000")
 		w.Header().Set("Content-Type", m.ThumbType)
 		w.Write(m.Thumb)
+		return
+	case media.BOOK:
+		m, ok := a.Library.Book(id)
+		if !ok {
+			w.WriteHeader(500)
+			return
+		}
+		if m.CoverType == "" {
+			break
+		}
+		w.Header().Set("Cache-Control", "public, max-age=7776000")
+		w.Header().Set("Content-Type", m.CoverType)
+		w.Write(m.Cover)
+		return
+	default:
+		w.WriteHeader(422)
+		return
 	}
+	w.Header().Set("Content-Type", "image/png")
+	http.ServeFile(w, r, "static/default.png")
 }
 
 // HTTP handler for /i/id

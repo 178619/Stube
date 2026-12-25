@@ -16,6 +16,7 @@ const (
 	IMAGE     MediaType = "IMAGE"
 	CAPTION   MediaType = "CAPTION"
 	DOCUMENT  MediaType = "DOCUMENT"
+	BOOK      MediaType = "BOOK"
 	ARCHIVE   MediaType = "ARCHIVE"
 	DIRECTORY MediaType = "DIRECTORY"
 	UNKNOWN   MediaType = ""
@@ -39,7 +40,7 @@ var EXTENSIONS = map[string]FileType{
 	"CSS":   {DOCUMENT, "text/css"},
 	"DOC":   {MIMEType: "application/msword"},
 	"DOCX":  {MIMEType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
-	"EPUB":  {DOCUMENT, "application/epub+zip"},
+	"EPUB":  {BOOK, "application/epub+zip"},
 	"FLAC":  {AUDIO, "audio/flac"},
 	"GIF":   {IMAGE, "image/gif"},
 	"GZ":    {MIMEType: "application/gzip"}, // ARCHIVE

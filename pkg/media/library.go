@@ -20,6 +20,7 @@ type Library struct {
 	videos   map[string]*Video
 	captions map[string]*Caption
 	images   map[string]*Image
+	books    map[string]*Book
 }
 
 // NewLibrary returns new instance of Library.
@@ -30,6 +31,7 @@ func NewLibrary() *Library {
 		videos:   make(map[string]*Video),
 		captions: make(map[string]*Caption),
 		images:   make(map[string]*Image),
+		books:    make(map[string]*Book),
 	}
 	return lib
 }
@@ -153,6 +155,11 @@ func (lib *Library) RemovePath(fp string) error {
 			delete(lib.captions, id)
 		}
 	}
+	for id, v := range lib.books {
+		if v.Path == fp || strings.HasPrefix(v.Path, prefix) {
+			delete(lib.books, id)
+		}
+	}
 	log.Println("Removed:", p.Real)
 	return nil
 }
@@ -266,7 +273,6 @@ func (lib *Library) addZip(np *Path) error {
 				continue
 			}
 			lib.index[p.Virtual] = p
-			log.Println("Added:", r)
 		}
 		d := name
 		for {
@@ -278,6 +284,13 @@ func (lib *Library) addZip(np *Path) error {
 				lib.addArchiveDir(np, d)
 			}
 		}
+	}
+	if np.FileType.MediaType == BOOK {
+		v, err := ParseBook(np, z)
+		if err != nil {
+			return err
+		}
+		lib.books[v.ID] = v
 	}
 	return nil
 }
@@ -313,7 +326,7 @@ func (lib *Library) Add(fp string) error {
 	if IsZip(t) {
 		err := lib.addZip(np)
 		if err != nil {
-			log.Println("Warning: Failed to read", fp)
+			log.Printf("Warning: Failed to read %s, %v", fp, err)
 		}
 	}
 	log.Println("Added:", fp)
@@ -393,6 +406,20 @@ func (lib *Library) ImageList() ImageList {
 	return pl
 }
 
+// BookList returns a sorted list of all Books.
+func (lib *Library) BookList() BookList {
+	lib.mu.RLock()
+	defer lib.mu.RUnlock()
+	pl := make(BookList, len(lib.books))
+	i := 0
+	for _, v := range lib.books {
+		pl[i] = v
+		i++
+	}
+	sort.Sort(pl)
+	return pl
+}
+
 // Path returns a single path from file path.
 func (lib *Library) Path(fp string) (*Path, bool) {
 	lib.mu.RLock()
@@ -434,4 +461,12 @@ func (lib *Library) Captions(v *Video) []*Caption {
 		}
 	}
 	return captions
+}
+
+// Book returns a single book from ID.
+func (lib *Library) Book(id string) (*Book, bool) {
+	lib.mu.RLock()
+	defer lib.mu.RUnlock()
+	b, ok := lib.books[id]
+	return b, ok
 }
