@@ -1,4 +1,3 @@
-{{ $ref := .Book.Ref }}
 <!DOCTYPE html>
 <html>
     <head>
@@ -8,15 +7,15 @@
     <body>
         <nav>
             <a href="/">Stube</a>
-            <button popovertarget="toc">TOC</button>
+            <button id="menu" data-icon="playlist" popovertarget="toc"></button>
         </nav>
-        <main>
-            {{range $i := .Book.Spine}}
-                <iframe id="{{$i}}" src="/o/{{$ref}}/{{$i}}" loading="lazy"></iframe>
-            {{end}}
-        </main>
+        {{if ne .InitPage ""}}
+            <iframe name="reader" src="/o/{{.Book.Ref}}/{{.InitPage}}"></iframe>
+        {{else}}
+            <iframe name="reader" srcdoc="<!DOCTYPE html><html><body style='margin: 0;'><img style='max-width: 100vw; max-height: 100vh; margin: auto; position: absolute; left: 0; right: 0; top: 0; bottom: 0;' src='/t/{{.Book.Ref}}'></body></html>"></iframe>
+        {{end}}
         <dialog id="toc" popover="auto">
-            {{.Book.TOCHTML}}
+            {{template "toc.html" .Book.TOC}}
         </dialog>
     </body>
 </html>

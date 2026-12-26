@@ -27,6 +27,25 @@ type FileType struct {
 	MIMEType  MIMEType
 }
 
+func (t FileType) Is(s ...string) bool {
+	for _, n := range s {
+		if e, ok := EXTENSIONS[n]; ok {
+			if t.MIMEType == e.MIMEType {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (t FileType) IsArchive() bool {
+	return t.MediaType == ARCHIVE || t.Is("EPUB")
+}
+
+func (t FileType) IsZip() bool {
+	return t.Is("ZIP", "EPUB")
+}
+
 var DIR = FileType{
 	MediaType: DIRECTORY,
 	MIMEType:  "inode/directory",
@@ -175,12 +194,4 @@ func getFileType(fp string) FileType {
 		return t
 	}
 	return FileType{}
-}
-
-func IsArchive(ft FileType) bool {
-	return ft.MediaType == ARCHIVE || ft.MIMEType == EXTENSIONS["EPUB"].MIMEType
-}
-
-func IsZip(ft FileType) bool {
-	return ft.MIMEType == EXTENSIONS["ZIP"].MIMEType || ft.MIMEType == EXTENSIONS["EPUB"].MIMEType
 }

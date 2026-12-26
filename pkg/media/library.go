@@ -130,7 +130,7 @@ func (lib *Library) RemovePath(fp string) error {
 		return errors.New("media: path not found")
 	}
 	delete(lib.paths, fp)
-	if IsArchive(p.FileType) {
+	if p.FileType.IsArchive() {
 		delete(lib.index, p.Virtual)
 	}
 	prefix := fp + "/"
@@ -323,7 +323,7 @@ func (lib *Library) Add(fp string) error {
 		return err
 	}
 	lib.index[np.Virtual] = np
-	if IsZip(t) {
+	if t.IsZip() {
 		err := lib.addZip(np)
 		if err != nil {
 			log.Printf("Warning: Failed to read %s, %v", fp, err)

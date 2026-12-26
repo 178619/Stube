@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"slices"
 	"strings"
 	"time"
 
@@ -25,7 +26,7 @@ type PlayData struct {
 
 type BookData struct {
 	Book     *media.Book
-	BookList media.BookList
+	InitPage string
 }
 
 type MediaData struct {
@@ -76,6 +77,10 @@ type ErrorResponse struct {
 	Status string    `json:"status"`
 	Error  ErrorData `json:"error"`
 }
+
+const (
+	READER_HEAD = `<link type="text/css" rel="stylesheet" href="/static/const.css" /><link type="text/css" rel="stylesheet" href="/static/reader.css" /><script type="text/javascript" src="/static/reader.js"></script>`
+)
 
 func getId(r *http.Request) string {
 	vars := mux.Vars(r)
@@ -186,7 +191,7 @@ func (a *App) embedHandler(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) serveFile(w http.ResponseWriter, r *http.Request, p *media.Path, i bool) {
 	if p.Archive != nil {
-		if media.IsZip(p.Archive.FileType) {
+		if p.Archive.FileType.IsZip() {
 			z, err := zip.OpenReader(p.Archive.Real)
 			if err != nil && err != zip.ErrInsecurePath {
 				w.WriteHeader(500)
@@ -200,12 +205,53 @@ func (a *App) serveFile(w http.ResponseWriter, r *http.Request, p *media.Path, i
 				return
 			}
 			defer f.Close()
+			var o io.Reader = f
+			var l int64 = 0
+			if i && p.Archive.FileType.Is("EPUB") && p.FileType.Is("XHTML", "HTML") {
+				d, err := io.ReadAll(f)
+				if err != nil {
+					w.WriteHeader(500)
+					return
+				}
+				c := string(d)
+				if x := strings.Index(c, "</head>"); x != -1 {
+					c = c[:x] + READER_HEAD + c[x:]
+					l += int64(len(READER_HEAD))
+				}
+				if x := strings.LastIndex(c, "</body>"); x != -1 {
+					if b, ok := a.Library.Book(p.Archive.Virtual); ok {
+						if v := slices.Index(b.Spine, zp[1:]); v != -1 {
+							var n strings.Builder
+							n.WriteString(`<nav id="i-r-nav">`)
+							if v != 0 {
+								n.WriteString(`<a id="i-r-prev" href="/o/`)
+								n.WriteString(b.Ref)
+								n.WriteString(`/`)
+								n.WriteString(b.Spine[v-1])
+								n.WriteString(`">Previous</a>`)
+							}
+							if v+1 < len(b.Spine) {
+								n.WriteString(`<a id="i-r-next" href="/o/`)
+								n.WriteString(b.Ref)
+								n.WriteString(`/`)
+								n.WriteString(b.Spine[v+1])
+								n.WriteString(`">Next</a>`)
+							}
+							n.WriteString(`</nav>`)
+							c = c[:x] + n.String() + c[x:]
+							l += int64(n.Len())
+						}
+					}
+				}
+				o = strings.NewReader(c)
+			}
 			if mt := string(p.FileType.MIMEType); mt != "" {
 				w.Header().Set("Content-Type", mt)
 			}
 			if s, err := f.Stat(); err == nil {
 				m := s.ModTime()
-				w.Header().Set("Content-Length", fmt.Sprintf("%d", s.Size()))
+				l += s.Size()
+				w.Header().Set("Content-Length", fmt.Sprintf("%d", l))
 				if !m.IsZero() {
 					w.Header().Set("Last-Modified", m.UTC().Format(http.TimeFormat))
 				}
@@ -216,7 +262,7 @@ func (a *App) serveFile(w http.ResponseWriter, r *http.Request, p *media.Path, i
 				w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": p.Base}))
 			}
 			w.Header().Set("X-Content-Type-Options", "nosniff")
-			io.Copy(w, f)
+			io.Copy(w, o)
 			return
 		}
 		w.WriteHeader(422)
@@ -277,15 +323,18 @@ func (a *App) bookHandler(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(404)
 		a.executeTemplate(w, "reader.html", BookData{
-			Book:     &media.Book{ID: ""},
-			BookList: a.Library.BookList(),
+			Book: &media.Book{ID: ""},
 		})
 		return
+	}
+	init := ""
+	if len(book.Spine) > 0 {
+		init = book.Spine[0]
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	a.executeTemplate(w, "reader.html", BookData{
 		Book:     book,
-		BookList: a.Library.BookList(),
+		InitPage: init,
 	})
 }
 

@@ -4,7 +4,6 @@ import (
 	"archive/zip"
 	"encoding/xml"
 	"errors"
-	"html/template"
 	"io"
 	"path"
 	"slices"
@@ -22,7 +21,7 @@ type Book struct {
 	Date      string
 	Path      string
 	FileName  string
-	TOCHTML   *template.HTML
+	TOC       []TOCEntry
 	Spine     []string
 }
 
@@ -68,20 +67,22 @@ type Package struct {
 
 type TOCList struct {
 	XMLName xml.Name
-	Li      []TOCEntry `xml:"li"`
+	Li      []struct {
+		A struct {
+			Href string `xml:"href,attr"`
+			Text string `xml:",innerxml"`
+		} `xml:"a"`
+		Span struct {
+			Text string `xml:",innerxml"`
+		} `xml:"span"`
+		Ol *TOCList `xml:"ol"`
+	} `xml:"li"`
 }
 
 type TOCEntry struct {
-	A    *TOCLink `xml:"a"`
-	Span *struct {
-		Text string `xml:",innerxml"`
-	} `xml:"span"`
-	Ol *TOCList `xml:"ol"`
-}
-
-type TOCLink struct {
-	Href string `xml:"href,attr"`
-	Text string `xml:",innerxml"`
+	Href     string
+	Text     string
+	Children []TOCEntry
 }
 
 type TOCXHTML struct {
@@ -197,7 +198,25 @@ func parseRootFile(z *zip.ReadCloser, n string) (*Package, error) {
 	return &x, nil
 }
 
-func parseTOCXHTML(z *zip.ReadCloser, toc item, r string) (*TOCList, error) {
+func (n TOCList) TOCEntry() []TOCEntry {
+	l := make([]TOCEntry, len(n.Li))
+	for i, nav := range n.Li {
+		l[i] = TOCEntry{
+			Href: nav.A.Href,
+		}
+		if nav.A.Text != "" {
+			l[i].Text = nav.A.Text
+		} else if nav.Span.Text != "" {
+			l[i].Text = nav.Span.Text
+		}
+		if nav.Ol != nil {
+			l[i].Children = nav.Ol.TOCEntry()
+		}
+	}
+	return l
+}
+
+func parseTOCXHTML(z *zip.ReadCloser, toc item, r string) ([]TOCEntry, error) {
 	t, err := toc.read(z, r)
 	if err != nil {
 		return nil, errors.New("book: TOC file cannot be read")
@@ -211,8 +230,11 @@ func parseTOCXHTML(z *zip.ReadCloser, toc item, r string) (*TOCList, error) {
 			if nav.Ol == nil {
 				return nil, errors.New("book: TOC file is malformed")
 			}
-			nav.Ol.normalize(path.Dir(toc.Href))
-			return nav.Ol, nil
+			e := nav.Ol.TOCEntry()
+			for i := range e {
+				e[i].normalize(path.Dir(toc.Href))
+			}
+			return e, nil
 		}
 	}
 	return nil, errors.New("book: TOC contents cannot be found")
@@ -220,21 +242,18 @@ func parseTOCXHTML(z *zip.ReadCloser, toc item, r string) (*TOCList, error) {
 
 func (n *NavPoint) TOCEntry() TOCEntry {
 	e := TOCEntry{
-		A: &TOCLink{
-			Href: n.Content.Src,
-			Text: n.NavLabel.Text,
-		},
+		Href: n.Content.Src,
+		Text: n.NavLabel.Text,
 	}
 	if len(n.NavPoint) > 0 {
-		e.Ol = &TOCList{XMLName: xml.Name{Local: "ol"}}
 		for _, nav := range n.NavPoint {
-			e.Ol.Li = append(e.Ol.Li, nav.TOCEntry())
+			e.Children = append(e.Children, nav.TOCEntry())
 		}
 	}
 	return e
 }
 
-func parseTOCNCX(z *zip.ReadCloser, toc item, r string) (*TOCList, error) {
+func parseTOCNCX(z *zip.ReadCloser, toc item, r string) ([]TOCEntry, error) {
 	t, err := toc.read(z, r)
 	if err != nil {
 		return nil, errors.New("book: TOC file cannot be read")
@@ -243,15 +262,16 @@ func parseTOCNCX(z *zip.ReadCloser, toc item, r string) (*TOCList, error) {
 	if err = xml.Unmarshal([]byte(t), &d); err != nil {
 		return nil, err
 	}
-	l := TOCList{XMLName: xml.Name{Local: "ol"}}
-	for _, nav := range d.NavMap.NavPoint {
-		l.Li = append(l.Li, nav.TOCEntry())
+	l := make([]TOCEntry, len(d.NavMap.NavPoint))
+	for i, nav := range d.NavMap.NavPoint {
+		e := nav.TOCEntry()
+		e.normalize(path.Dir(toc.Href))
+		l[i] = e
 	}
-	l.normalize(path.Dir(toc.Href))
-	return &l, nil
+	return l, nil
 }
 
-func (r *Package) getTOC(z *zip.ReadCloser) (*TOCList, error) {
+func (r *Package) getTOC(z *zip.ReadCloser) ([]TOCEntry, error) {
 	for _, i := range r.Manifest.Item {
 		if i.hasProperty("nav") {
 			return parseTOCXHTML(z, i, r.Root)
@@ -265,37 +285,18 @@ func (r *Package) getTOC(z *zip.ReadCloser) (*TOCList, error) {
 	return nil, errors.New("book: TOC file cannot be found")
 }
 
-func (t *TOCList) XML() (string, error) {
-	m, err := xml.Marshal(t)
-	if err != nil {
-		return "", err
+func (t *TOCEntry) normalize(p string) {
+	if t.Text != "" {
+		t.Text = extractText(t.Text)
 	}
-	return string(m), nil
-}
-
-func (t *TOCList) HTML() (template.HTML, error) {
-	x, err := t.XML()
-	if err != nil {
-		return "", err
+	for i := range t.Children {
+		t.Children[i].normalize(p)
 	}
-	return template.HTML(x), nil
-}
-
-func (t *TOCList) normalize(p string) {
 	if p == "." {
 		return
 	}
-	for _, li := range t.Li {
-		if li.A != nil {
-			li.A.Href = path.Join(p, li.A.Href)
-			li.A.Text = extractText(li.A.Text)
-		}
-		if li.Span != nil {
-			li.Span.Text = extractText(li.Span.Text)
-		}
-		if li.Ol != nil {
-			li.Ol.normalize(p)
-		}
+	if t.Href != "" {
+		t.Href = path.Join(p, t.Href)
 	}
 }
 
@@ -313,10 +314,8 @@ func ParseBook(p *Path, z *zip.ReadCloser) (*Book, error) {
 	if err != nil {
 		return nil, err
 	}
-	t.normalize(path.Join("/o", replacer.Replace(p.Virtual), r.Root))
-	h, err := t.HTML()
-	if err != nil {
-		return nil, err
+	for i := range t {
+		t[i].normalize(path.Join("/o", replacer.Replace(p.Virtual), r.Root))
 	}
 	var cover *item
 	for _, i := range r.Manifest.Item {
@@ -363,7 +362,7 @@ func ParseBook(p *Path, z *zip.ReadCloser) (*Book, error) {
 		Date:     r.Metadata.Date,
 		Path:     p.Real,
 		FileName: p.Base,
-		TOCHTML:  &h,
+		TOC:      t,
 		Spine:    spine,
 	}
 	if cover != nil {

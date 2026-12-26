@@ -1,43 +1,9 @@
-:root {
-    --main-color: #7F3FFF;
-    --text-color: #DFDFDF;
-    --date-color: #7F7F7F;
-    --background-color: #171717;
-    --background-sub-color: #000000;
-    --playlist-background-color: #1F1F1F;
-    --playlist-playing-background-color: #2F2F2F;
-    --playlist-playing-color: #FFFFDF;
-    --playlist-hover-color: #9FBFDF;
-    --playlist-hover-visited-color: #DFBFFF;
-}
 @media (prefers-color-scheme: light) {
-    :root {
-        --text-color: #000000;
-        --date-color: #7F7F7F;
-        --background-color: #FFFFFF;
-        --background-sub-color: #FFFFFF;
-        --playlist-background-color: #FFFFFF;
-        --playlist-playing-background-color: #EFEFEF;
-        --playlist-playing-color: #7F5F00;
-        --playlist-hover-color: #1F5F7F;
-        --playlist-hover-visited-color: #7F3F9F;
-    }
     .invert-light {
         filter: invert(1);
     }
 }
 @media (prefers-color-scheme: dark) {
-    :root {
-        --text-color: #DFDFDF;
-        --date-color: #7F7F7F;
-        --background-color: #171717;
-        --background-sub-color: #000000;
-        --playlist-background-color: #1F1F1F;
-        --playlist-playing-background-color: #2F2F2F;
-        --playlist-playing-color: #FFFFDF;
-        --playlist-hover-color: #9FBFDF;
-        --playlist-hover-visited-color: #DFBFFF;
-    }
     .invert-dark {
         filter: invert(1);
     }
@@ -114,6 +80,18 @@ nav > #search {
     right: 10px;
     font-size: 13px;
     font-weight: normal;
+}
+
+nav > button {
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    background-position: 4px;
+    background-size: 32px;
+    background-repeat: no-repeat;
+    padding: 4px;
 }
 
 main {
@@ -1136,10 +1114,8 @@ nav > #range {
 
 
 
-nav > button {
-    background-color: transparent;
-    color: inherit;
-    cursor: pointer;
+html:has(iframe) {
+    overflow-y: hidden;
 }
 dialog#toc {
     top: 51px;
@@ -1174,10 +1150,9 @@ dialog#toc ol {
 dialog#toc > ol {
     padding-left: 0;
 }
-main:has(> iframe) {
-    margin-top: 50px;
-}
-main > iframe {
-    width: 100%;
+iframe[name="reader"] {
+    width: 100vw;
     height: calc(100vh - 50px);
+    margin-top: 50px;
+    padding: 8px;
 }

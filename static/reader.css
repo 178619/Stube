@@ -1,0 +1,27 @@
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    max-width: 1200px;
+    margin-inline: auto;
+}
+
+nav#i-r-nav {
+    display: flex;
+    font-family: sans-serif;
+    justify-content: center;
+    padding: 8px;
+}
+
+nav#i-r-nav a {
+    background-color: var(--background-sub-color);
+    padding: 8px;
+    margin: 0 8px;
+    color: inherit;
+    text-decoration: inherit;
+}
+
+img {
+    background-color: #FFFFFF;
+    user-select: none;
+    max-width: 100vw;
+}
