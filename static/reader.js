@@ -25,16 +25,18 @@ window.addEventListener('load', () => {
         posX = e.clientX
         posY = e.clientY
         time = Date.now()
-        document.onpointerup = document.onpointercancel = document.onpointerout = document.onpointerleave = (e) => {
+        document.onpointermove = (e) => {
             relX = posX - e.clientX
             relY = posY - e.clientY
+        }
+        document.onpointerup = document.onpointercancel = document.onpointerout = document.onpointerleave = (e) => {
             if (Math.abs(relX) + Math.abs(relY) >= 16) {
                 if (relX*relY == 0 && Math.abs(relX) || relX*relY != 0 && Math.abs(relX/relY) >= 2) {
                     if (relX > 0) next()
                     if (relX < 0) prev()
                 }
             }
-            document.onpointerup = document.onpointercancel = document.onpointerout = document.onpointerleave = null
+            document.onpointermove = document.onpointerup = document.onpointercancel = document.onpointerout = document.onpointerleave = null
         }
     }
 })
