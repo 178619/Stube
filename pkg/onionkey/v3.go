@@ -3,7 +3,9 @@
 package onionkey
 
 import (
+	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/sha3"
 	"encoding/base32"
 	"encoding/base64"
 	"errors"
@@ -11,8 +13,6 @@ import (
 	"strings"
 
 	"github.com/wybiral/torgo"
-	"golang.org/x/crypto/ed25519"
-	"golang.org/x/crypto/sha3"
 )
 
 type v3Key ed25519.PrivateKey
