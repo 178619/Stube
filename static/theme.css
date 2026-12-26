@@ -52,9 +52,6 @@ input#search {
 
 nav {
     z-index: 100;
-    color: var(--main-color);
-    font-weight: bold;
-    font-size: 20px;
     width: 100%;
     height: 50px;
     background: var(--background-sub-color);
@@ -70,6 +67,12 @@ nav {
 
 nav + * {
     margin-top: 60px;
+}
+
+nav > a {
+    color: var(--main-color);
+    font-weight: bold;
+    font-size: 20px;
 }
 
 nav > #search {
@@ -1077,9 +1080,13 @@ nav > #range {
     border-top: none;
 }
 
-#dirview > a:hover {
+#dirview > a[href]:hover {
     backdrop-filter: brightness(1.25);
     color: var(--playlist-hover-color);
+}
+
+#dirview > a[href]:hover:visited {
+    color: var(--playlist-hover-visited-color);
 }
 
 #dirview > a > img {
@@ -1117,6 +1124,7 @@ nav > #range {
 html:has(iframe) {
     overflow-y: hidden;
 }
+
 dialog#toc {
     top: 51px;
     margin-left: auto;
@@ -1126,6 +1134,7 @@ dialog#toc {
     color: var(--text-color);
     box-shadow: 0 0 0 1px rgb(63, 63, 63), 0 0 2px 2px rgba(0, 0, 0, 0.25);
 }
+
 dialog#toc a {
     display: block;
     padding: 10px;
@@ -1136,20 +1145,25 @@ dialog#toc a {
     border-radius: 12px;
     min-width: 300px;
 }
-dialog#toc a:hover {
+
+dialog#toc a[href]:hover {
     background-color: var(--playlist-background-color);
     color: var(--playlist-hover-color);
 }
-dialog#toc a:hover:visited {
+
+dialog#toc a[href]:hover:visited {
     color: var(--playlist-hover-visited-color);
 }
+
 dialog#toc ol {
     padding-left: 32px;
     list-style-type: none;
 }
+
 dialog#toc > ol {
     padding-left: 0;
 }
+
 iframe[name="reader"] {
     width: 100vw;
     height: calc(100vh - 50px);

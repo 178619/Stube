@@ -75,6 +75,7 @@ var EXTENSIONS = map[string]FileType{
 	"M4B":   {AUDIO, "audio/mp4"}, // audio/x-m4b
 	"M4P":   {AUDIO, "audio/mp4"}, // audio/x-m4p
 	"M4V":   {VIDEO, "video/mp4"}, // video/x-m4v
+	"MD":    {DOCUMENT, "text/markdown"},
 	"MKV":   {VIDEO, "video/matroska"},
 	"MOV":   {VIDEO, "video/quicktime"},
 	"MP3":   {AUDIO, "audio/mpeg"},

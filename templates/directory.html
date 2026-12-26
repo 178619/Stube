@@ -19,6 +19,7 @@
                 {{ range $p := .Paths }}
                     <a
                         {{      if eq $p.FileType.MediaType "DIRECTORY" }} href="/d/{{ $p.Virtual }}"
+                        {{ else if eq $p.FileType.MediaType "CAPTION"   }} href="/o/{{ $p.Virtual }}"
                         {{ else if eq $p.FileType.MediaType "DOCUMENT"  }} href="/o/{{ $p.Virtual }}"
                         {{ else if $p.Archive }} {{ if eq $p.FileType.MediaType "VIDEO" "AUDIO" "IMAGE" }} href="/o/{{ $p.Virtual }}" {{ end }}
                         {{ else if eq $p.FileType.MediaType "BOOK"      }} href="/b/{{ $p.Virtual }}"
