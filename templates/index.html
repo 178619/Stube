@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Stube</title>
+        {{ template "head.html" }}
+    </head>
+    <body>
+        <nav><a href="/">Stube</a></nav>
+        <main>
+            <div id="homeview">
+                <a href="/v" title="Navigate Media">
+                    <img src="/static/icons/replay.svg" alt="MEDIA" class="invert-light">
+                    <div>
+                        <h1>Navigate Media</h1>
+                        <h2>Find out videos, music and albums.</h2>
+                    </div>
+                </a>
+                <a href="/d" title="Navigate Files">
+                    <img src="/static/icons/directory.svg" alt="FILES" class="invert-light">
+                    <div>
+                        <h1>Navigate Files</h1>
+                        <h2>Open a file browser with media links.</h2>
+                    </div>
+                </a>
+                <a href="/b" title="Navigate Books">
+                    <img src="/static/icons/book.svg" alt="BOOKS" class="invert-light">
+                    <div>
+                        <h1>Navigate Books</h1>
+                        <h2>Open a library of ePub books.</h2>
+                    </div>
+                </a>
+            </div>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>{{ .Book.Title }} - Stube</title>
+        {{ template "head.html" }}
+    </head>
+    <body>
+        <nav>
+            <a href="/">Stube</a>
+            <h1>{{.Book.Title}}</h1>
+            <label for="toc-toggle" data-icon="playlist" class="invert-light"></label>
+        </nav>
+        {{if ne .InitPage ""}}
+            <iframe name="reader" src="/o/{{.Book.Ref}}/{{.InitPage}}"></iframe>
+        {{else}}
+            <iframe name="reader" srcdoc="<!DOCTYPE html><html><body style='margin: 0;'><img style='max-width: 100vw; max-height: 100vh; margin: auto; position: absolute; left: 0; right: 0; top: 0; bottom: 0;' src='/t/{{.Book.Ref}}'></body></html>"></iframe>
+        {{end}}
+        <dialog id="toc">
+            {{template "toc.html" .Book.TOC}}
+            <input type="checkbox" id="toc-toggle" hidden>
+        </dialog>
+        <label for="toc-toggle" class="backdrop"></label>
+    </body>
+</html>

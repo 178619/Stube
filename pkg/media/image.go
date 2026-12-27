@@ -3,7 +3,6 @@ package media
 import (
 	"os"
 	"path"
-	"strings"
 	"time"
 )
 
@@ -16,12 +15,11 @@ type Image struct {
 	Timestamp time.Time
 	FileName  string
 	FileType  string
-	MIMEType  string
-	Prefix    string
+	Parent    string
 }
 
 func ParseImage(p *Path, name string) (*Image, error) {
-	pth := path.Join(p.Path, name)
+	pth := path.Join(p.Real, name)
 	f, err := os.Open(pth)
 	if err != nil {
 		return nil, err
@@ -35,30 +33,11 @@ func ParseImage(p *Path, name string) (*Image, error) {
 	timestamp := info.ModTime()
 	modified := timestamp.Format("2006-01-02 03:04 PM")
 	id := name
-	if len(p.Prefix) > 0 {
+	if len(p.Virtual) > 0 {
 		// if there's a prefix prepend it to the ID
-		id = path.Join(p.Prefix, name)
+		id = path.Join(p.Virtual, name)
 	}
 	ref := replacer.Replace(id)
-	mimeType := "image"
-	switch strings.ToUpper(name)[strings.LastIndex(name, ".")+1:] {
-	case "PNG":
-		mimeType = "image/png"
-	case "BMP":
-		mimeType = "image/bmp"
-	case "GIF":
-		mimeType = "image/gif"
-	case "ICO":
-		mimeType = "image/vnd.microsoft.icon"
-	case "JPEG", "JPG":
-		mimeType = "image/jpeg"
-	case "SVG":
-		mimeType = "image/svg+xml"
-	case "TIF", "TIFF":
-		mimeType = "image/tiff"
-	case "WEBP":
-		mimeType = "image/webp"
-	}
 	v := &Image{
 		ID:        id,
 		Ref:       ref,
@@ -67,8 +46,7 @@ func ParseImage(p *Path, name string) (*Image, error) {
 		Path:      pth,
 		Timestamp: timestamp,
 		FileName:  name,
-		MIMEType:  mimeType,
-		Prefix:    p.Prefix,
+		Parent:    p.Virtual,
 	}
 	return v, nil
 }

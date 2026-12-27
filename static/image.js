@@ -69,7 +69,7 @@ window.addEventListener('load', () => {
             load()
         }
     }
-    var posX = 0, posY = 0, relX = 0, relY = 0, time;
+    let posX = 0, posY = 0, relX = 0, relY = 0, time
     document.onpointerdown = function (e) {
         if (e.button || ['INPUT', 'DIV', 'NAV', 'SPAN', 'A'].includes(e.target.tagName.toUpperCase())) return
         e.preventDefault()
@@ -79,7 +79,7 @@ window.addEventListener('load', () => {
         document.onpointerup = document.onpointercancel = document.onpointerout = document.onpointerleave = (e) => {
             relX = posX - e.clientX;
             relY = posY - e.clientY;
-            if (Math.abs(relX+relY) >= 16) {
+            if (Math.abs(relX) + Math.abs(relY) >= 16) {
                 if (relX*relY == 0 && Math.abs(relX) || relX*relY != 0 && Math.abs(relX/relY) >= 1) {
                     if (relX > 0) prev();
                     if (relX < 0) next();
@@ -119,5 +119,4 @@ window.addEventListener('load', () => {
         load()
     }
     document.getElementById('viewer').style.overflowY = 'hidden'
-    document.getElementById('paths').style.display = 'none'
 })

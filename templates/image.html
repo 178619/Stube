@@ -10,21 +10,10 @@
         <nav><a href="/">Stube</a></nav>
         <section id="viewer">
             {{ range $m := .ImageList }}
-                {{ if eq $m.Prefix $prefix }}
+                {{ if eq $m.Parent $prefix }}
                     <img src="/f/{{ $m.Ref }}">
                 {{ end }}
             {{ end }}
-            <div id="paths" style="display: none;">
-                {{ range $m := .Paths }}
-                    {{ if ne $m.Prefix $prefix }}
-                    <a href="/i/{{ $m.Prefix }}">
-                        <div>
-                            <h1>{{ $m.Prefix }}</h1>
-                        </div>
-                    </a>
-                    {{ end }}
-                {{ end }}
-            </div>
         </section>
     </body>
 </html>

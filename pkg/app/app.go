@@ -3,11 +3,12 @@ package app
 
 import (
 	"errors"
-	"fmt"
 	"html/template"
 	"log"
 	"net"
 	"net/http"
+	"path"
+	"path/filepath"
 
 	"github.com/178619/stube/pkg/media"
 	"github.com/178619/stube/pkg/onionkey"
@@ -63,8 +64,13 @@ func NewApp(cfg *Config) (*App, error) {
 	r := mux.NewRouter().StrictSlash(true)
 	r.HandleFunc("/", a.indexHandler).Methods("GET")
 	r.HandleFunc("/v", a.homeHandler).Methods("GET")
+	r.HandleFunc("/b", a.bookIndexHandler).Methods("GET")
 	r.HandleFunc("/f/{id}", a.fileHandler).Methods("GET")
 	r.HandleFunc("/f/{prefix:.*}/{id}", a.fileHandler).Methods("GET")
+	r.HandleFunc("/o/{id}", a.inlineHandler).Methods("GET")
+	r.HandleFunc("/o/{prefix:.*}/{id}", a.inlineHandler).Methods("GET")
+	r.HandleFunc("/b/{id}", a.bookHandler).Methods("GET")
+	r.HandleFunc("/b/{prefix:.*}/{id}", a.bookHandler).Methods("GET")
 	r.HandleFunc("/t/{id}", a.thumbHandler).Methods("GET")
 	r.HandleFunc("/t/{prefix:.*}/{id}", a.thumbHandler).Methods("GET")
 	r.HandleFunc("/v/{id}", a.pageHandler).Methods("GET")
@@ -73,10 +79,13 @@ func NewApp(cfg *Config) (*App, error) {
 	r.HandleFunc("/m/{prefix:.*}/{id}", a.musicHandler).Methods("GET")
 	r.HandleFunc("/e/{id}", a.embedHandler).Methods("GET")
 	r.HandleFunc("/e/{prefix:.*}/{id}", a.embedHandler).Methods("GET")
+	r.HandleFunc("/n", a.infoHandler).Methods("GET")
 	r.HandleFunc("/n/{id}", a.infoHandler).Methods("GET")
 	r.HandleFunc("/n/{prefix:.*}/{id}", a.infoHandler).Methods("GET")
 	r.HandleFunc("/i", a.imageHandler).Methods("GET")
 	r.HandleFunc("/i/{prefix:.*}", a.imageHandler).Methods("GET")
+	r.HandleFunc("/d", a.dirHandler).Methods("GET")
+	r.HandleFunc("/d/{prefix:.*}", a.dirHandler).Methods("GET")
 	r.HandleFunc("/feed.xml", a.rssHandler).Methods("GET")
 	// Static file handler
 	r.PathPrefix("/static/").Handler(http.StripPrefix(
@@ -91,7 +100,6 @@ func NewApp(cfg *Config) (*App, error) {
 func (a *App) Run() error {
 	if a.Tor != nil {
 		var err error
-		cs := a.Config.Server
 		key := a.Tor.OnionKey
 		if key == nil {
 			key, err = onionkey.GenerateKey()
@@ -104,7 +112,7 @@ func (a *App) Run() error {
 		if err != nil {
 			return err
 		}
-		onion.Ports[80] = fmt.Sprintf("%s:%d", cs.Host, cs.Port)
+		onion.Ports[80] = a.Listener.Addr().String()
 		err = a.Tor.Controller.AddOnion(onion)
 		if err != nil {
 			return errors.New("unable to start Tor onion service")
@@ -113,8 +121,10 @@ func (a *App) Run() error {
 	}
 	for _, pc := range a.Config.Library {
 		p := &media.Path{
-			Path:   pc.Path,
-			Prefix: pc.Prefix,
+			Real:     path.Clean(filepath.ToSlash(pc.Path)),
+			Virtual:  pc.Prefix,
+			FileType: media.DIR,
+			Base:     pc.Prefix,
 		}
 		err := a.Library.AddPath(p)
 		if err != nil {
@@ -125,8 +135,10 @@ func (a *App) Run() error {
 			return err
 		}
 	}
-	for path := range a.Library.Paths {
-		a.Watcher.Add(path)
+	for _, v := range a.Library.Directories() {
+		if err := a.Watcher.Add(v.Real); err != nil {
+			log.Printf("watcher: %s %v", v.Real, err)
+		}
 	}
 	buildFeed(a)
 	go startWatcher(a)

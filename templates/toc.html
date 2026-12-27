@@ -1,0 +1,10 @@
+<ol>
+    {{range $c := .}}
+        <li>
+            <a {{if $c.Href}}href="{{$c.Href}}" target="reader"{{end}}>{{$c.Text}}</a>
+            {{if $c.Children}}
+                {{template "toc.html" $c.Children}}
+            {{end}}
+        </li>
+    {{end}}
+</ol>

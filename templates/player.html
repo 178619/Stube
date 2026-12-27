@@ -1,35 +1,33 @@
 {{ $playing := .Playing }}
 <div id="mask">
     <h1>{{ $playing.Title }}</h1>
-    <button id="left"></button>
-    <button id="center"></button>
-    <button id="right"></button>
+    <button id="left" data-icon="previous"></button>
+    <button id="center" data-icon="play"></button>
+    <button id="right" data-icon="next"></button>
     <div id="control">
         <input id="seeker" type="range" value="0" min="0" max="0">
         <div>
-            <button id="play-pause"></button>
-            <button id="loop"></button>
+            <button id="play-pause" data-icon="play"></button>
+            <button id="loop" data-icon="loop-off"></button>
             <div id="current"></div>
-            <button id="volume-icon"></button>
+            <button id="volume-icon" data-icon="volume-off"></button>
             <input id="volume" type="range" value="0" min="0" max="1" step="0.000001">
         </div>
         <div>
-            <button id="captions"></button>
-            <button id="screenshot"></button>
-            <button id="playspeed"></button>
-            <button id="embedlink" href="/e/{{ $playing.Ref }}"></button>
-            <button id="filelink" href="/f/{{ $playing.Ref }}"></button>
-            <button id="collapse"></button>
+            <button id="captions" data-icon="caption"></button>
+            <button id="screenshot" data-icon="screenshot"></button>
+            <button id="playspeed" data-icon="playspeed"></button>
+            <button id="embedlink" data-icon="embed" href="/e/{{ $playing.Ref }}"></button>
+            <button id="filelink" data-icon="download" href="/f/{{ $playing.Ref }}"></button>
+            <button id="collapse" data-icon="menu-open"></button>
             <button id="fullscreen"></button>
         </div>
     </div>
 </div>
 <video id="video" controls {{ if $playing.ThumbType }} poster="/t/{{ $playing.Ref }}" {{ else }} poster="/static/default.svg" {{ end }} preload="metadata" playsinline>
     {{ range $m := .Captions }}
-        {{ if eq $m.Origin $playing.FileName $playing.BaseName }}
-            <track kind="captions" srclang="{{ $m.SrcLang }}" src="/f/{{ $m.Ref }}" label="{{ $m.SrcLang }}" />
-        {{ end }}
+        <track kind="captions" srclang="{{ $m.SrcLang }}" src="/f/{{ $m.Ref }}" label="{{ $m.SrcLang }}" />
     {{ end }}
     <source src="/f/{{ $playing.Ref }}" />
-    Your browser does not support this file format. ({{ $playing.FileType }} {{ $playing.Format }})
+    Your browser does not support this file format. ({{ $playing.MIMEType }})
 </video>

@@ -1,43 +1,9 @@
-:root {
-    --main-color: #7F3FFF;
-    --text-color: #DFDFDF;
-    --date-color: #7F7F7F;
-    --background-color: #171717;
-    --background-sub-color: #000000;
-    --playlist-background-color: #1F1F1F;
-    --playlist-playing-background-color: #2F2F2F;
-    --playlist-playing-color: #FFFFDF;
-    --playlist-hover-color: #9FBFDF;
-    --playlist-hover-visited-color: #DFBFFF;
-}
 @media (prefers-color-scheme: light) {
-    :root {
-        --text-color: #000000;
-        --date-color: #7F7F7F;
-        --background-color: #FFFFFF;
-        --background-sub-color: #FFFFFF;
-        --playlist-background-color: #FFFFFF;
-        --playlist-playing-background-color: #EFEFEF;
-        --playlist-playing-color: #7F5F00;
-        --playlist-hover-color: #1F5F7F;
-        --playlist-hover-visited-color: #7F3F9F;
-    }
     .invert-light {
         filter: invert(1);
     }
 }
 @media (prefers-color-scheme: dark) {
-    :root {
-        --text-color: #DFDFDF;
-        --date-color: #7F7F7F;
-        --background-color: #171717;
-        --background-sub-color: #000000;
-        --playlist-background-color: #1F1F1F;
-        --playlist-playing-background-color: #2F2F2F;
-        --playlist-playing-color: #FFFFDF;
-        --playlist-hover-color: #9FBFDF;
-        --playlist-hover-visited-color: #DFBFFF;
-    }
     .invert-dark {
         filter: invert(1);
     }
@@ -70,40 +36,65 @@ body {
     background: var(--background-color);
 }
 
+input#search {
+    background-color: var(--background-sub-color);
+    background-image: url('/static/icons/search.svg');
+    background-repeat: no-repeat;
+    background-size: 24px;
+    background-position: 3px center;
+    border: none;
+    border-bottom: 1px solid var(--date-color);
+    height: 30px;
+    color: var(--text-color);
+    padding: 0;
+    padding-left: 27px;
+}
+
 nav {
     z-index: 100;
-    color: var(--main-color);
-    font-weight: bold;
-    font-size: 20px;
-    text-indent: 20px;
-    line-height: 50px;
     width: 100%;
     height: 50px;
     background: var(--background-sub-color);
     box-shadow: 0 0 0 1px rgb(63, 63, 63), 0 0 2px 2px rgba(0, 0, 0, 0.25);
-    position: relative;
+    position: fixed;
     overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px;
+    top: 0;
 }
 
-nav > #album {
-    position: absolute;
-    right: 20px;
+nav + * {
+    margin-top: 60px;
+}
+
+nav > a {
+    color: var(--main-color);
+    font-weight: bold;
+    font-size: 20px;
 }
 
 nav > #search {
-    height: 30px;
     width: 40%;
     max-width: 320px;
-    padding-left: 8px;
-    padding-right: 8px;
-    background: var(--background-sub-color);
-    border: 1px solid #7F7F7F;
-    color: var(--text-color);
     position: absolute;
     top: 10px;
     right: 10px;
     font-size: 13px;
     font-weight: normal;
+}
+
+nav > button[data-icon], nav > label[for][data-icon] {
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    background-position: 4px;
+    background-size: 32px;
+    background-repeat: no-repeat;
+    padding: 4px;
 }
 
 main {
@@ -112,7 +103,6 @@ main {
     max-width: 1200px;
     margin-left: auto;
     margin-right: auto;
-    margin-top: 15px;
     white-space: nowrap;
 }
 
@@ -234,7 +224,7 @@ main {
     font-size: 80%;
     width: -moz-fit-content;
     width: fit-content;
-    transition: width 200ms;
+    transition: width 250ms;
     white-space: normal;
 }
 
@@ -257,14 +247,9 @@ details > summary {
 }
 
 #playlist > #search {
-    height: 30px;
     width: inherit;
     max-width: inherit;
-    padding-left: 8px;
-    padding-right: 8px;
-    background: var(--background-sub-color);
-    box-shadow: 0 0 0 1px rgb(127, 127, 127), 0 0 2px 2px rgba(0, 0, 0, 0.25);
-    color: var(--text-color);
+    box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.25);
     position: absolute;
     margin-top: -30px;
     z-index: 1;
@@ -447,7 +432,7 @@ details.description {
 
 #mask > button {
     position: absolute;
-    background: rgba(255,255,255,0.5);
+    background-color: transparent;
     left: 0;
     top: 0;
     right: 0;
@@ -456,39 +441,31 @@ details.description {
     border-radius: 50%;
     background-repeat: no-repeat;
     background-position: center;
-    opacity: 0.75;
+    background-size: 75%;
+    opacity: 0.5;
     display: none;
-    transition: background 250ms, width 250ms, height 250ms, transform 100ms, opacity 200ms ease-in-out;
+    transition: background 125ms, transform 125ms, opacity 250ms ease-in-out;
 }
 
 #mask > button#left {
-    width: 80px;
-    height: 80px;
-    background-image: url('/static/icons/skip-previous.svg');
-    background-size: 64px;
-    filter: invert(1);
+    width: 64px;
+    height: 64px;
     right: 384px;
 }
 
 #mask > button#center {
     width: 96px;
     height: 96px;
-    background-image: url('/static/icons/play-pause.svg');
-    background-size: 80px;
-    filter: invert(1);
 }
 
 #mask > button#right {
-    width: 80px;
-    height: 80px;
-    background-image: url('/static/icons/skip-next.svg');
-    background-size: 64px;
-    filter: invert(1);
+    width: 64px;
+    height: 64px;
     left: 384px;
 }
 
 #mask > button:active {
-    transform: scale(0.875);
+    background-size: 62.5%;
 }
 
 #mask.shown > button {
@@ -506,7 +483,7 @@ details.description {
     display: none;
     justify-content: space-between;
     align-items: flex-end;
-    transition: opacity 200ms ease-in-out;
+    transition: opacity 250ms ease-in-out;
 }
 
 #mask.shown #control {
@@ -526,7 +503,7 @@ details.description {
     padding: 0;
     border: none;
     background: none;
-    transition: height 200ms ease-in-out;
+    transition: height 250ms ease-in-out;
     -webkit-appearance: none;
     appearance: none;
 }
@@ -545,7 +522,7 @@ details.description {
     opacity: 0;
     background: var(--main-color);
     border: none;
-    transition: opacity 200ms ease-in-out;
+    transition: opacity 250ms ease-in-out;
     cursor: pointer;
 }
 
@@ -572,7 +549,7 @@ details.description {
     opacity: 0;
     background: var(--main-color);
     border: none;
-    transition: opacity 200ms ease-in-out;
+    transition: opacity 250ms ease-in-out;
     -webkit-appearance: none;
     cursor: pointer;
     border-radius: 50%;
@@ -602,28 +579,20 @@ details.description {
 }
 
 #mask #control button {
+    position: relative;
     width: 32px;
     height: 32px;
     display: flex;
     background-color: transparent;
-    background-size: contain;
+    background-size: 100%;
     background-repeat: no-repeat;
-    transition: background 250ms, transform 100ms;
+    background-position: center;
+    transition: background 125ms;
     cursor: pointer;
 }
 
 #mask #control button:active {
-    transform: scale(0.875);
-}
-
-#mask #control #play-pause {
-    background-image: url('/static/icons/play-pause.svg');
-    filter: invert(1);
-}
-
-#mask #control #loop {
-    background-image: url('/static/icons/repeat-off.svg');
-    filter: invert(1);
+    background-size: 87.5%;
 }
 
 #mask #control #current {
@@ -634,59 +603,20 @@ details.description {
     color: #DFDFDF;
 }
 
-#mask #control #volume-icon {
-    background-image: url('/static/icons/volume-high.svg');
-    filter: invert(1);
-}
-
 #mask #control #volume {
     width: 80px;
-}
-
-#mask #control #captions {
-    background-image: url('/static/icons/closed-caption.svg');
-    filter: invert(1);
-}
-
-#mask #control #screenshot {
-    background-image: url('/static/icons/camera.svg');
-    filter: invert(1);
-}
-
-#mask #control #playspeed {
-    background-image: url('/static/icons/speedometer.svg');
-    filter: invert(1);
-}
-
-#mask #control #embedlink {
-    background-image: url('/static/icons/open-in-app.svg');
-    filter: invert(1);
 }
 
 #player.embed #embedlink {
     display: none !important;
 }
 
-#mask #control #filelink {
-    background-image: url('/static/icons/download.svg');
-    filter: invert(1);
-}
-
 #mask #control #collapse {
-    background-image: url('/static/icons/tune.svg');
-    filter: invert(1);
-    display: none;
-}
-
-#mask #control #collapse {
-    background-image: url('/static/icons/tune.svg');
-    filter: invert(1);
     display: none;
 }
 
 #mask #control #fullscreen {
-    background-image: url('/static/icons/fullscreen.svg');
-    filter: invert(1);
+    background-image: url('/static/icons/fullscreen-enable.svg');
 }
 
 .fullscreen #mask #control {
@@ -696,7 +626,7 @@ details.description {
 }
 
 .fullscreen #mask #control #fullscreen {
-    background-image: url('/static/icons/fullscreen-exit.svg');
+    background-image: url('/static/icons/fullscreen-disable.svg');
 }
 
 .fullscreen #mask #control #seeker {
@@ -765,10 +695,8 @@ details.description {
     position: absolute;
     right: 8px;
     top: 8px;
-    background: none;
-    background-image: url('/static/icons/window-close.svg');
+    background-color: transparent;
     background-size: contain;
-    filter: invert(1);
     cursor: pointer;
 }
 
@@ -856,19 +784,16 @@ details.description {
     #mask > button#left {
         width: 48px;
         height: 48px;
-        background-size: 36px;
         right: 192px;
     }
     #mask > button#right {
         width: 48px;
         height: 48px;
-        background-size: 36px;
         left: 192px;
     }
     #mask > button#center {
         width: 64px;
         height: 64px;
-        background-size: 48px;
     }
     #mask .minialert {
         font-size: 90%;
@@ -936,23 +861,6 @@ details.description {
 
 /* responsive width with shifted playlist */
 @media only screen and (max-width: 440px) {
-    #mask > button#left {
-        width: 48px;
-        height: 48px;
-        background-size: 36px;
-        right: 192px;
-    }
-    #mask > button#right {
-        width: 48px;
-        height: 48px;
-        background-size: 36px;
-        left: 192px;
-    }
-    #mask > button#center {
-        width: 64px;
-        height: 64px;
-        background-size: 48px;
-    }
     #homeview > a {
         border-radius: 0px;
     }
@@ -1010,24 +918,7 @@ section#viewer img {
     height: 100%;
     max-width: 100%;
 }
-section#viewer a {
-    display: block;
-    padding: 10px;
-    position: relative;
-    float: left;
-    margin: 12px;
-    background-color: var(--background-sub-color);
-    box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.25);
-    border-radius: 12px;
-    min-width: 300px;
-}
-section#viewer a:hover {
-    background-color: var(--playlist-background-color);
-    color: var(--playlist-hover-color);
-}
-section#viewer a:hover:visited {
-    color: var(--playlist-hover-visited-color);
-}
+
 nav > #range {
     height: 30px;
     width: 40%;
@@ -1052,9 +943,10 @@ nav > #range {
     height: 24px;
     display: flex;
     background-color: transparent;
-    background-size: contain;
+    background-size: 100%;
     background-repeat: no-repeat;
-    transition: opacity 250ms, transform 100ms;
+    background-position: center;
+    transition: opacity 250ms, background-size 125ms;
     cursor: pointer;
     margin-right: 12px;
     opacity: 0.5;
@@ -1065,19 +957,7 @@ nav > #range {
 }
 
 #player #listBar button:active {
-    transform: scale(0.875);
-}
-
-#player #listBar button#like {
-    background-image: url(/static/icons/thumb-up.svg);
-}
-
-#player #listBar button#dislike {
-    background-image: url(/static/icons/thumb-down.svg);
-}
-
-#player #listBar button#editPlaylist {
-    background-image: url(/static/icons/playlist-edit.svg);
+    background-size: 87.5%;
 }
 
 #playlistNavigator {
@@ -1131,36 +1011,42 @@ nav > #range {
     width: 24px;
     height: 24px;
     background-color: transparent;
-    background-size: contain;
+    background-size: 100%;
     background-repeat: no-repeat;
-    transition: opacity 250ms, transform 100ms;
+    background-position: center;
+    transition: opacity 250ms, background-size 125ms;
     cursor: pointer;
-    margin-right: 4px;
+    margin-left: 4px;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: light) {
     #playlistNavigator button {
         filter: invert(1);
     }
 }
 
 #playlistNavigator button:active {
-    transform: scale(0.875);
+    background-size: 87.5%;
 }
 
 #playlistNavigator #playlistNavigatorBar {
     display: flex;
-    padding: 8px 12px;
+    padding: 10px 12px 10px 16px;
     justify-content: space-between;
+    border-bottom: 1px solid var(--date-color);
 }
 
 #playlistNavigator #playlistNavigatorBar h1 {
     font-weight: bold;
 }
 
+#playlistNavigator #playlistNavigatorBar > div {
+    display: flex;
+}
+
 #playlistNavigator #playlistNavigatorView > div {
     display: flex;
-    padding: 10px;
+    padding: 12px;
     position: relative;
     min-height: 54px;
     border-top: 1px solid #000000;
@@ -1176,38 +1062,135 @@ nav > #range {
     padding-right: 12px;
 }
 
-.button-clear {
-    background-image: url('/static/icons/delete-empty.svg')
+#dirview {
+    background: var(--playlist-background-color);
+    width: max(75vw, 648px);
+    max-width: 100%;
 }
 
-.button-create {
-    background-image: url('/static/icons/playlist-plus.svg')
+#dirview > a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-top: 1px solid #000000;
 }
 
-.button-unfilter {
-    background-image: url('/static/icons/filter-remove.svg')
+#dirview > a:first-child {
+    border-top: none;
 }
 
-.button-close {
-    background-image: url('/static/icons/close.svg')
+#dirview > a[href]:hover {
+    backdrop-filter: brightness(1.25);
+    color: var(--playlist-hover-color);
 }
 
-.button-delete {
-    background-image: url('/static/icons/delete-forever.svg')
+#dirview > a[href]:hover:visited {
+    color: var(--playlist-hover-visited-color);
 }
 
-.button-edit {
-    background-image: url('/static/icons/text-box-edit.svg')
+#dirview > a > img {
+    height: 32px;
+    width: auto;
 }
 
-.button-add {
-    background-image: url('/static/icons/video-plus.svg')
+#dirview h1 {
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    margin: 0 12px;
 }
 
-.button-remove {
-    background-image: url('/static/icons/video-minus.svg')
+#dirview h2 {
+    color: var(--date-color);
+    font-size: 90%;
+    white-space: nowrap;
 }
 
-.button-play {
-    background-image: url('/static/icons/playlist-play.svg')
+#dirview :is(input[type="button"], input[type="submit"], input[type="reset"], button) {
+    background-color: transparent;
+    color: transparent;
+    font-size: 0;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    background-size: 32px;
+    background-repeat: no-repeat;
+}
+
+
+
+html:has(iframe) {
+    overflow-y: hidden;
+    height: 100%;
+}
+
+body:has(iframe) {
+    height: 100%;
+}
+
+dialog#toc {
+    top: 51px;
+    margin-left: auto;
+    height: calc(100vh - 51px);
+    overflow-y: scroll;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    box-shadow: 0 0 0 1px rgb(63, 63, 63), 0 0 2px 2px rgba(0, 0, 0, 0.25);
+    z-index: 100;
+}
+
+dialog#toc:has(input#toc-toggle:checked) {
+    display: block;
+}
+
+label.backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: none;
+    z-index: 10;
+}
+
+dialog#toc:has(input#toc-toggle:checked) + label.backdrop {
+    display: block;
+}
+
+dialog#toc a {
+    display: block;
+    padding: 10px;
+    position: relative;
+    margin: 12px;
+    background-color: var(--background-sub-color);
+    box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.25);
+    border-radius: 12px;
+    min-width: 300px;
+}
+
+dialog#toc a[href]:hover {
+    background-color: var(--playlist-background-color);
+    color: var(--playlist-hover-color);
+}
+
+dialog#toc a[href]:hover:visited {
+    color: var(--playlist-hover-visited-color);
+}
+
+dialog#toc ol {
+    padding-left: 32px;
+    list-style-type: none;
+}
+
+dialog#toc > ol {
+    padding-left: 0;
+}
+
+iframe[name="reader"] {
+    width: 100%;
+    height: calc(100% - 50px);
+    margin-top: 50px;
+    padding: 0 8px;
 }

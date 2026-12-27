@@ -3,17 +3,16 @@
 package onionkey
 
 import (
+	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/sha3"
 	"encoding/base32"
 	"encoding/base64"
 	"errors"
-	"io/ioutil"
 	"os"
 	"strings"
 
 	"github.com/wybiral/torgo"
-	"golang.org/x/crypto/ed25519"
-	"golang.org/x/crypto/sha3"
 )
 
 type v3Key ed25519.PrivateKey
@@ -24,7 +23,7 @@ func generateV3() (v3Key, error) {
 }
 
 func readV3(path string) (v3Key, error) {
-	raw, err := ioutil.ReadFile(path)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}

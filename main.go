@@ -1,25 +1,101 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"os"
+	"path/filepath"
+	"strings"
+
+	flag "github.com/spf13/pflag"
 
 	"github.com/178619/stube/pkg/app"
 )
 
+func chdirToExecutable() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	exe, err = filepath.EvalSymlinks(exe)
+	if err != nil {
+		return err
+	}
+	dir := filepath.ToSlash(filepath.Dir(exe))
+	tmp := os.Getenv("GOTMPDIR")
+	if tmp == "" {
+		tmp = os.TempDir()
+	}
+	tmp, err = filepath.EvalSymlinks(tmp)
+	if err == nil {
+		tmp = filepath.ToSlash(tmp)
+		if dir == tmp || strings.HasPrefix(dir, tmp+"/") {
+			return nil
+		}
+	}
+	tmp = os.Getenv("GOCACHE")
+	if tmp == "" {
+		tmp, err = os.UserCacheDir()
+		if err == nil {
+			tmp = filepath.Join(tmp, "go-build")
+		}
+	}
+	if err == nil {
+		tmp, err = filepath.EvalSymlinks(tmp)
+		if err == nil {
+			tmp = filepath.ToSlash(tmp)
+			if dir == tmp || strings.HasPrefix(dir, tmp+"/") {
+				return nil
+			}
+		}
+	}
+	return os.Chdir(dir)
+}
+
 func main() {
-	cfg := app.DefaultConfig()
-	err := cfg.ReadFile("config.json")
-	if err != nil && !os.IsNotExist(err) {
+	var fConfig *string = flag.StringP("config", "c", "config.json", "Path to the config file")
+	var fHost *string = flag.StringP("host", "H", "", "Hostname / IP")
+	var fPort *int = flag.IntP("port", "p", 0, "Port number")
+	var fValidate *bool = flag.BoolP("validate", "C", false, "Validate config file (Create if not exist) then exit")
+	flag.Parse()
+	if flag.CommandLine.Changed("config") {
+		if abs, err := filepath.Abs(*fConfig); err == nil {
+			*fConfig = abs
+		}
+	}
+	if err := chdirToExecutable(); err != nil {
 		log.Fatal(err)
+	}
+	cfg := app.DefaultConfig()
+	err := cfg.ReadFile(*fConfig)
+	if (*fValidate || !flag.CommandLine.Changed("config")) && os.IsNotExist(err) {
+		err := cfg.WriteFile(*fConfig)
+		if *fValidate && err != nil {
+			log.Fatal(err)
+		} else if err != nil {
+			log.Printf("Warning: Failed to create a config file: %v. Proceeding with default options", err)
+		}
+	} else if err != nil {
+		log.Fatal(err)
+	}
+	if *fHost != "" {
+		cfg.Server.Host = *fHost
+	}
+	if *fPort > 0 {
+		cfg.Server.Port = *fPort
+	}
+	if *fValidate {
+		err := cfg.Validate()
+		if err != nil {
+			log.Fatal(err)
+		}
+		log.Print("Config OK")
+		return
 	}
 	a, err := app.NewApp(cfg)
 	if err != nil {
 		log.Fatal(err)
 	}
-	addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
-	log.Printf("Local server: http://%s", addr)
+	log.Printf("Local server: http://%s", a.Listener.Addr().String())
 	err = a.Run()
 	if err != nil {
 		log.Fatal(err)

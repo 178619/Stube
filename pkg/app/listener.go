@@ -5,13 +5,13 @@
 package app
 
 import (
-	"fmt"
 	"net"
+	"strconv"
 	"time"
 )
 
 func newListener(cfg *ServerConfig) (net.Listener, error) {
-	addr := fmt.Sprintf("%s:%d", cfg.Host, cfg.Port)
+	addr := net.JoinHostPort(cfg.Host, strconv.Itoa(cfg.Port))
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return nil, err

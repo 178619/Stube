@@ -21,7 +21,7 @@ type Caption struct {
 }
 
 func ParseCaption(p *Path, name string) (*Caption, error) {
-	pth := path.Join(p.Path, name)
+	pth := path.Join(p.Real, name)
 	f, err := os.Open(pth)
 	if err != nil {
 		return nil, err
@@ -35,19 +35,22 @@ func ParseCaption(p *Path, name string) (*Caption, error) {
 	timestamp := info.ModTime()
 	modified := timestamp.Format("2006-01-02 03:04 PM")
 	id := name
-	if len(p.Prefix) > 0 {
+	if len(p.Virtual) > 0 {
 		// if there's a prefix prepend it to the ID
-		id = path.Join(p.Prefix, name)
+		id = path.Join(p.Virtual, name)
 	}
 	ref := replacer.Replace(id)
 	idx := strings.LastIndex(name, ".")
-	idx = strings.LastIndex(name[:idx], ".")
 	var ext string
 	if idx == -1 {
-		idx = strings.LastIndex(name, ".")
-		ext = ""
+		idx = len(name)
 	} else {
-		ext = name[idx+1 : strings.LastIndex(name, ".")]
+		idx = strings.LastIndex(name[:idx], ".")
+		if idx == -1 {
+			idx = strings.LastIndex(name, ".")
+		} else {
+			ext = name[idx+1 : strings.LastIndex(name, ".")]
+		}
 	}
 	v := &Caption{
 		ID:        id,

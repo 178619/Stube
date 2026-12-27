@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14,19H18V5H14M6,19H10V5H6V19Z" /></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -48 48 48">
+    <defs>
+        <filter id="blur" width="48" height="48">
+            <feOffset in="SourceGraphic" dx="0" dy="0" />
+            <feGaussianBlur stdDeviation="0.25" />
+        </filter>
+    </defs>
+    <path d="M 9 -41 L 19 -41 L 19 -7 L 9 -7" fill="#000000" filter="url(#blur)" />
+    <path d="M 39 -41 L 29 -41 L 29 -7 L 39 -7" fill="#000000" filter="url(#blur)" />
+    <path d="M 10 -40 L 18 -40 L 18 -8 L 10 -8" fill="#FFFFFF" />
+    <path d="M 38 -40 L 30 -40 L 30 -8 L 38 -8" fill="#FFFFFF" />
+</svg>
