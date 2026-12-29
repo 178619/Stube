@@ -1141,7 +1141,7 @@ dialog#toc {
     z-index: 100;
 }
 
-dialog#toc:has(input#toc-toggle:checked) {
+input#toc-toggle:checked + dialog#toc {
     display: block;
 }
 
@@ -1155,7 +1155,7 @@ label.backdrop {
     z-index: 10;
 }
 
-dialog#toc:has(input#toc-toggle:checked) + label.backdrop {
+input#toc-toggle:checked + dialog#toc + label.backdrop {
     display: block;
 }
 
