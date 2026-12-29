@@ -53,13 +53,22 @@ func chdirToExecutable() error {
 
 func main() {
 	var fConfig *string = flag.StringP("config", "c", "config.json", "Path to the config file")
-	var fHost *string = flag.StringP("host", "H", "", "Hostname / IP")
-	var fPort *int = flag.IntP("port", "p", 0, "Port number")
+	var fPath *string = flag.StringP("path", "P", "", "Path to the library (Overrides config)")
+	var fHost *string = flag.StringP("host", "H", "", "Hostname / IP (Overrides config)")
+	var fPort *int = flag.IntP("port", "p", 0, "Port number (Overrides config)")
 	var fValidate *bool = flag.BoolP("validate", "C", false, "Validate config file (Create if not exist) then exit")
 	flag.Parse()
 	if flag.CommandLine.Changed("config") {
 		if abs, err := filepath.Abs(*fConfig); err == nil {
 			*fConfig = abs
+		}
+	}
+	if flag.CommandLine.Changed("path") {
+		if *fPath == "" {
+			log.Fatal("flag: Empty path may resolve to unintended directory.\nIf this was intended, use '.' instead.")
+		}
+		if abs, err := filepath.Abs(*fPath); err == nil {
+			*fPath = abs
 		}
 	}
 	if err := chdirToExecutable(); err != nil {
@@ -76,6 +85,20 @@ func main() {
 		}
 	} else if err != nil {
 		log.Fatal(err)
+	}
+	if flag.CommandLine.Changed("path") {
+		cfg.Library = []*app.PathConfig{{Path: *fPath}}
+	}
+	for _, p := range cfg.Library {
+		if p == nil {
+			log.Fatal("config: null in library")
+		}
+		if !filepath.IsAbs(p.Path) {
+			if p.Path == "" {
+				log.Fatal("config: Library has an empty path which may resolve to unintended directory.\nIf this was intended, use '.' instead.")
+			}
+			p.Path = filepath.Join(filepath.Dir(*fConfig), p.Path)
+		}
 	}
 	if *fHost != "" {
 		cfg.Server.Host = *fHost

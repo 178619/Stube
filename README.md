@@ -92,8 +92,9 @@ In addition, you can directly access files in ZIP archives, although you cannot 
 ### Flags
 ```
   -c, --config string   Path to the config file (default "config.json")
-  -H, --host string     Hostname / IP
-  -p, --port int        Port number
+  -P, --path string     Path to the library (Overrides config)
+  -H, --host string     Hostname / IP (Overrides config)
+  -p, --port int        Port number (Overrides config)
   -C, --validate        Validate config file (Create if not exist) then exit
   -h, --help            Help message
 ```
