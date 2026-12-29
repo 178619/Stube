@@ -10,9 +10,7 @@
         <nav><a href="/">Stube</a></nav>
         <section id="viewer">
             {{ range $m := .ImageList }}
-                {{ if eq $m.Parent $prefix }}
-                    <img src="/f/{{ $m.Ref }}">
-                {{ end }}
+                <img src="/f/{{ $m.Virtual }}">
             {{ end }}
         </section>
     </body>

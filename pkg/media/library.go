@@ -19,7 +19,6 @@ type Library struct {
 	index    map[string]*Path
 	videos   map[string]*Video
 	captions map[string]*Caption
-	images   map[string]*Image
 	books    map[string]*Book
 }
 
@@ -30,7 +29,6 @@ func NewLibrary() *Library {
 		index:    make(map[string]*Path),
 		videos:   make(map[string]*Video),
 		captions: make(map[string]*Caption),
-		images:   make(map[string]*Image),
 		books:    make(map[string]*Book),
 	}
 	return lib
@@ -145,11 +143,6 @@ func (lib *Library) RemovePath(fp string) error {
 			delete(lib.videos, id)
 		}
 	}
-	for id, v := range lib.images {
-		if v.Path == fp || strings.HasPrefix(v.Path, prefix) {
-			delete(lib.images, id)
-		}
-	}
 	for id, v := range lib.captions {
 		if v.Path == fp || strings.HasPrefix(v.Path, prefix) {
 			delete(lib.captions, id)
@@ -209,12 +202,6 @@ func (lib *Library) parse(p *Path, base string, t MediaType) error {
 			return err
 		}
 		lib.captions[v.ID] = v
-	case IMAGE:
-		v, err := ParseImage(p, base)
-		if err != nil {
-			return err
-		}
-		lib.images[v.ID] = v
 	case AUDIO, VIDEO:
 		v, err := ParseVideo(p, base)
 		if err != nil {
@@ -348,11 +335,6 @@ func (lib *Library) Remove(fp string) {
 			delete(lib.captions, p.Virtual)
 			log.Println("Removed:", v.Path)
 		}
-	case IMAGE:
-		if v, ok := lib.images[p.Virtual]; ok {
-			delete(lib.images, p.Virtual)
-			log.Println("Removed:", v.Path)
-		}
 	case AUDIO, VIDEO:
 		if v, ok := lib.videos[p.Virtual]; ok {
 			delete(lib.videos, p.Virtual)
@@ -392,15 +374,13 @@ func (lib *Library) AlbumPlaylist(album string) Playlist {
 	return pl
 }
 
-// ImageList returns a sorted ImageList.
-func (lib *Library) ImageList() ImageList {
-	lib.mu.RLock()
-	defer lib.mu.RUnlock()
-	pl := make(ImageList, len(lib.images))
-	i := 0
-	for _, v := range lib.images {
-		pl[i] = v
-		i++
+// ImageList returns a sorted PathList.
+func (lib *Library) ImageList(prefix string) PathList {
+	var pl PathList
+	for _, v := range lib.children(prefix) {
+		if v.FileType.MediaType == IMAGE {
+			pl = append(pl, v)
+		}
 	}
 	sort.Sort(pl)
 	return pl

@@ -27,21 +27,21 @@ func (p Playlist) SortByTrack() {
 	})
 }
 
-type ImageList []*Image
+type PathList []*Path
 
 // Len returns length of array (for sorting).
-func (p ImageList) Len() int {
+func (p PathList) Len() int {
 	return len(p)
 }
 
 // Swap swaps two values in array by index (for sorting).
-func (p ImageList) Swap(i, j int) {
+func (p PathList) Swap(i, j int) {
 	p[i], p[j] = p[j], p[i]
 }
 
 // Less returns true if p[i] Timestamp is after p[j] (for sorting).
-func (p ImageList) Less(i, j int) bool {
-	return p[i].FileName < p[j].FileName
+func (p PathList) Less(i, j int) bool {
+	return p[i].Base < p[j].Base
 }
 
 type BookList []*Book

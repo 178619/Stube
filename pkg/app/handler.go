@@ -388,10 +388,10 @@ func (a *App) imageHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/i/%s", prefix)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	a.executeTemplate(w, "image.html", &struct {
-		ImageList media.ImageList
+		ImageList media.PathList
 		Prefix    string
 	}{
-		ImageList: a.Library.ImageList(),
+		ImageList: a.Library.ImageList(prefix),
 		Prefix:    prefix,
 	})
 }
