@@ -96,5 +96,6 @@ In addition, you can directly access files in ZIP archives, although you cannot 
   -H, --host string     Hostname / IP (Overrides config)
   -p, --port int        Port number (Overrides config)
   -C, --validate        Validate config file (Create if not exist) then exit
-  -h, --help            Help message
+  -v, --version         Print version
+  -h, --help            Print help message
 ```

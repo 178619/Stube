@@ -4,6 +4,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 
 	flag "github.com/spf13/pflag"
@@ -57,7 +58,16 @@ func main() {
 	var fHost *string = flag.StringP("host", "H", "", "Hostname / IP (Overrides config)")
 	var fPort *int = flag.IntP("port", "p", 0, "Port number (Overrides config)")
 	var fValidate *bool = flag.BoolP("validate", "C", false, "Validate config file (Create if not exist) then exit")
+	var fVersion *bool = flag.BoolP("version", "v", false, "Print version")
 	flag.Parse()
+	if *fVersion {
+		info, ok := debug.ReadBuildInfo()
+		if !ok {
+			log.Fatal("Build Info Error")
+		}
+		println(info.Main.Version)
+		return
+	}
 	if flag.CommandLine.Changed("config") {
 		if abs, err := filepath.Abs(*fConfig); err == nil {
 			*fConfig = abs
