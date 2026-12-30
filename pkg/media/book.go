@@ -20,7 +20,6 @@ type Book struct {
 	CoverType string
 	Date      string
 	Path      string
-	FileName  string
 	TOC       []TOCEntry
 	Spine     []string
 }
@@ -355,15 +354,14 @@ func ParseBook(p *Path, z *zip.ReadCloser) (*Book, error) {
 	}
 
 	b := &Book{
-		ID:       p.Virtual,
-		Ref:      replacer.Replace(p.Virtual),
-		Title:    title,
-		Creator:  r.Metadata.Creator,
-		Date:     r.Metadata.Date,
-		Path:     p.Real,
-		FileName: p.Base,
-		TOC:      t,
-		Spine:    spine,
+		ID:      p.Virtual,
+		Ref:     replacer.Replace(p.Virtual),
+		Title:   title,
+		Creator: r.Metadata.Creator,
+		Date:    r.Metadata.Date,
+		Path:    p.Real,
+		TOC:     t,
+		Spine:   spine,
 	}
 	if cover != nil {
 		if c, err := cover.read(z, r.Root); err == nil {

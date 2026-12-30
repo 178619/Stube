@@ -435,9 +435,15 @@ func (lib *Library) Captions(v *Video) []*Caption {
 	lib.mu.RLock()
 	defer lib.mu.RUnlock()
 	captions := []*Caption{}
-	for _, m := range lib.captions {
-		if m.Origin == v.FileName || m.Origin == v.BaseName {
-			captions = append(captions, m)
+	d := path.Dir(v.ID)
+	b := path.Base(v.ID)
+	n := b
+	if idx := strings.LastIndex(b, "."); idx != -1 {
+		n = b[:idx]
+	}
+	for _, c := range lib.captions {
+		if d == path.Dir(c.ID) && (b == c.Origin || n == c.Origin) {
+			captions = append(captions, c)
 		}
 	}
 	return captions

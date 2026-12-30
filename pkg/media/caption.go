@@ -14,7 +14,6 @@ type Caption struct {
 	Size      int64
 	Path      string
 	Timestamp time.Time
-	FileName  string
 	FileType  string
 	Origin    string
 	SrcLang   string
@@ -59,7 +58,6 @@ func ParseCaption(p *Path, name string) (*Caption, error) {
 		Size:      size,
 		Path:      pth,
 		Timestamp: timestamp,
-		FileName:  name,
 		Origin:    name[:idx],
 		SrcLang:   ext,
 	}

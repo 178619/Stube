@@ -25,9 +25,7 @@ type Video struct {
 	Modified    string
 	Size        int64
 	Path        string
-	FileName    string
 	MIMEType    string
-	BaseName    string
 }
 
 var replacer = strings.NewReplacer("#", "%23")
@@ -55,13 +53,8 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 	ref := replacer.Replace(id)
 	idx := strings.LastIndex(name, ".")
 	var ext string
-	var basename string
-	if idx == -1 {
-		ext = name
-		basename = name
-	} else {
+	if idx != -1 {
 		ext = strings.ToUpper(name[idx+1:])
-		basename = name[:idx]
 	}
 	var disc int = 0
 	var track int = 0
@@ -120,9 +113,7 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 		Modified:    modified,
 		Size:        size,
 		Path:        pth,
-		FileName:    name,
 		MIMEType:    mimeType,
-		BaseName:    basename,
 	}
 	// Add thumbnail (if exists)
 	if pic != nil {
