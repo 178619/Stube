@@ -2,6 +2,8 @@ package app
 
 import (
 	"fmt"
+	"log"
+	"net"
 	"net/url"
 	"os"
 	"path"
@@ -39,16 +41,21 @@ func buildFeed(a *App) {
 		}
 		externalURL = fmt.Sprintf("http://%s.onion", onion.ServiceID)
 	} else {
-		hostname, err := os.Hostname()
-		if err != nil {
-			externalURL = fmt.Sprintf("http://%s", a.Listener.Addr().String())
+		addr := a.Listener.Addr().String()
+		if hostname, err := os.Hostname(); err == nil {
+			if _, port, err := net.SplitHostPort(addr); err == nil {
+				externalURL = fmt.Sprintf("http://%s:%s", hostname, port)
+			} else {
+				externalURL = fmt.Sprintf("http://%s", hostname)
+			}
 		} else {
-			externalURL = fmt.Sprintf("http://%s", hostname)
+			externalURL = fmt.Sprintf("http://%s", addr)
 		}
 	}
 	for _, v := range a.Library.Playlist() {
 		u, err := url.Parse(externalURL)
 		if err != nil {
+			log.Println("Warning:", err)
 			return
 		}
 		base := u.Path
