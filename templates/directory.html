@@ -2,16 +2,21 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>{{ if $prefix }}{{ $prefix }}{{ else }}/{{ end }} - Stube</title>
+        <title>{{if $prefix}}{{$prefix}}{{else}}/{{end}} - Stube</title>
         {{ template "head.html" }}
+        <script type="application/javascript" src="/static/normalizer.js"></script>
+        <script type="application/javascript" src="/static/home.js"></script>
         <script type="application/javascript" src="/static/directory.js"></script>
     </head>
     <body>
-        <nav><a href="/">Stube</a></nav>
+        <nav>
+            <a href="/">Stube</a>
+            <h1>/{{$prefix}}</h1>
+        </nav>
         <main>
-            <div id="dirview">
+            <div id="dirview" class="searchable">
                 {{ if $prefix }}
-                    <a href="/d/{{ .ParentPrefix }}">
+                    <a href="/d/{{.ParentPrefix}}">
                         <img src="/static/icons/directory.svg" alt="DIRECTORY">
                         <h1>..</h1>
                     </a>
@@ -28,6 +33,7 @@
                         {{ else if eq $p.FileType.MediaType "AUDIO"     }} href="/v/{{ $p.Virtual }}"
                         {{ else if eq $p.FileType.MediaType "ARCHIVE"   }} href="/d/{{ $p.Virtual }}"
                         {{ end }}
+                        key="{{$p.Base}}"
                     >
                         <img 
                             {{      if eq $p.FileType.MediaType "DIRECTORY" }} src="/static/icons/directory.svg"

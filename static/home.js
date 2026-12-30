@@ -5,9 +5,9 @@ window.addEventListener('load', () => {
     input.type = 'text'
     input.placeholder = "Search..."
     input.oninput = () => {
-        const key = input.value.toLocaleLowerCase()
-        document.querySelectorAll('#homeview > a').forEach((v)=>{
-            v.classList.toggle('hidden', !v.getAttribute('key').toLocaleLowerCase().includes(key))
+        const key = normalizer.searchKey(input.value)
+        document.querySelectorAll('.searchable > a').forEach((v)=>{
+            v.classList.toggle('hidden', !normalizer.searched(v.getAttribute('key'), key))
         })
     }
     document.querySelector('nav').appendChild(input)

@@ -78,9 +78,6 @@ nav > a {
 nav > #search {
     width: 40%;
     max-width: 320px;
-    position: absolute;
-    top: 10px;
-    right: 10px;
     font-size: 13px;
     font-weight: normal;
 }
@@ -100,7 +97,6 @@ nav > button[data-icon], nav > label[for][data-icon] {
 main {
     width: -moz-fit-content;
     width: fit-content;
-    max-width: 1200px;
     margin-left: auto;
     margin-right: auto;
     white-space: nowrap;
@@ -194,7 +190,6 @@ main {
     user-select: none;
     z-index: 1;
     display: none;
-    container-type: inline-size;
 }
 
 #player > h1 {
@@ -238,6 +233,7 @@ details > summary {
     margin-left: 10px;
     width: 300px;
     height: 600px;
+    max-height: calc(100vh - 100px);
     background: var(--playlist-background-color);
     box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.25);
     overflow-x: hidden;
@@ -299,8 +295,8 @@ details > summary {
 #playlist > a > div > h1 {
     white-space: normal;
     overflow-y: hidden;
-    max-height: 2lh;
     line-height: 140%;
+    max-height: 2.8em; /* 2lh */
     text-overflow: ellipsis;
     overflow-x: clip;
     word-break: break-word;
@@ -310,7 +306,8 @@ details > summary {
     margin-top: 2px;
     color: var(--date-color);
     font-size: 90%;
-    max-height: 1lh;
+    line-height: 125%;
+    max-height: 1.25em; /* 1lh */
     text-overflow: ellipsis;
     overflow-x: clip;
 }
@@ -323,11 +320,15 @@ details.description {
     display: none;
 }
 
+.searchable > a.hidden {
+    display: none !important;
+}
+
 #homeview {
     font-size: 16px;
     background: var(--playlist-background-color);
-    width: max(75vw, 648px);
-    max-width: 100%;
+    width: 648px;
+    min-width: 75vw;
 }
 
 #homeview > a {
@@ -342,10 +343,6 @@ details.description {
     box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.25);
     border-radius: 12px;
     min-width: 300px;
-}
-
-#homeview > a.hidden {
-    display: none;
 }
 
 #homeview > a:hover {
@@ -374,8 +371,8 @@ details.description {
 #homeview > a > div > h1 {
     white-space: normal;
     overflow-y: hidden;
-    max-height: 2lh;
     line-height: 150%;
+    max-height: 3em; /* 2lh */
     text-overflow: ellipsis;
     overflow-x: clip;
     word-break: break-word;
@@ -385,7 +382,8 @@ details.description {
     margin-top: 5px;
     color: var(--date-color);
     font-size: 90%;
-    max-height: 1lh;
+    line-height: 125%;
+    max-height: 1.25em; /* 1lh */
     text-overflow: ellipsis;
     overflow-x: clip;
 }
@@ -682,21 +680,20 @@ details.description {
 }
 
 #mask .menu .head {
-    border-bottom: 1px solid #FFFFFF;
-    text-align: center;
+    border-bottom: 1px solid var(--date-color);
     font-weight: bold;
-    padding: 8px;
-    padding-right: 32px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 #mask .menu button.closer {
-    width: 1lh;
-    height: 1lh;
-    position: absolute;
-    right: 8px;
-    top: 8px;
+    width: 16px;
+    height: 16px;
+    margin-left: 16px;
     background-color: transparent;
-    background-size: contain;
+    background-size: 100%;
     cursor: pointer;
 }
 
@@ -704,11 +701,17 @@ details.description {
     list-style: none;
     overflow-y: scroll;
     scrollbar-width: thin;
-    max-height: min(calc(100vh - 64px - 1lh), 130px);
+    max-height: 130px;
+}
+
+@media only screen and (max-height: 210px) {
+    #mask .menu ul {
+        max-height: calc(100vh - 80px);
+    }
 }
 
 #mask .menu li {
-    padding: 4px;
+    padding: 4px 6px;
 }
 
 #mask .menu ul > li:hover {
@@ -730,8 +733,66 @@ details.description {
     padding-left: 2px;
     padding-right: 2px;
     white-space: pre;
-    font-size: 2.5cqi;
+    font-size: 24px;
     z-index: -1;
+}
+
+#player.fullscreen #mask cue, #player.embed #mask cue {
+    font-size: calc(5vw * 9 / 16);
+}
+
+@media (min-aspect-ratio: 16/9) {
+    #player.fullscreen #mask cue, #player.embed #mask cue {
+        font-size: 5vh;
+    }
+}
+
+@media only screen and (min-width: 1280px) {
+    #playlist {
+        width: calc(60px + 75vw / 4);
+        max-width: 330px;
+    }
+}
+
+/* 720p */
+@media only screen and (min-width: 1759px) and (min-height: 909px) {
+    #player {
+        width: 1280px;
+    }
+    #video {
+        height: 720px;
+    }
+    #mask {
+        height: 720px;
+    }
+    #playlist {
+        max-width: 360px;
+        height: 840px;
+        margin-left: 20px;
+    }
+    #mask > button#left {
+        width: 96px;
+        height: 96px;
+        right: 576px;
+    }
+    #mask > button#right {
+        width: 96px;
+        height: 96px;
+        left: 576px;
+    }
+    #mask > button#center {
+        width: 128px;
+        height: 128px;
+    }
+    #mask cue {
+        font-size: 36px;
+    }
+}
+
+@media only screen and (min-width: 1759px) {
+    #homeview > a {
+        width: calc(100% / 3 - 24px);
+    }
 }
 
 /* 360p */
@@ -750,6 +811,9 @@ details.description {
     }
     #mask > button#right {
         left: 288px;
+    }
+    #mask cue {
+        font-size: 18px;
     }
 }
 
@@ -800,6 +864,9 @@ details.description {
         padding: 2px;
         border-radius: 2px;
     }
+    #mask cue {
+        font-size: 12px;
+    }
 }
 
 /* 240p with shifted playlist */
@@ -826,6 +893,7 @@ details.description {
         display: block;
         height: calc(100vh - 480px);
         min-height: 240px;
+        max-height: none;
     }
     p.description {
         display: none;
@@ -835,6 +903,8 @@ details.description {
     }
     #homeview {
         font-size: 13px;
+        width: auto;
+        min-width: auto;
     }
     #homeview > a {
         width: 100%;
@@ -855,7 +925,7 @@ details.description {
         left: 90px;
     }
     #homeview > a > div > h1 {
-        max-height: 1lh;
+        max-height: 1.5em; /* 1lh */
     }
 }
 
@@ -863,6 +933,12 @@ details.description {
 @media only screen and (max-width: 440px) {
     #homeview > a {
         border-radius: 0px;
+    }
+}
+
+@media only screen and (max-width: 426px) {
+    #mask cue {
+        font-size: calc(5vw * 9 / 16);
     }
 }
 
@@ -904,6 +980,10 @@ details.description {
 
 
 
+nav > h1 > a:hover {
+    text-decoration: underline;
+}
+
 section#viewer {
     height: calc(100vh - 50px);
     display: block;
@@ -911,6 +991,7 @@ section#viewer {
     overflow-y: scroll;
     touch-action: none;
 }
+
 section#viewer img {
     display: block;
     margin: 0 auto;
@@ -926,11 +1007,6 @@ nav > #range {
     padding-left: 8px;
     padding-right: 8px;
     color: var(--text-color);
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    font-size: 13px;
-    font-weight: normal;
 }
 
 #player #listBar {
@@ -977,8 +1053,8 @@ nav > #range {
 #playlistNavigator h1 {
     white-space: normal;
     overflow-y: hidden;
-    max-height: 2lh;
     line-height: 140%;
+    max-height: 2.8em; /* 2lh */
     text-overflow: ellipsis;
     overflow-x: clip;
     word-break: break-word;
@@ -988,7 +1064,8 @@ nav > #range {
     margin-top: 2px;
     color: var(--date-color);
     font-size: 90%;
-    max-height: 1lh;
+    line-height: 125%;
+    max-height: 1.25em; /* 1lh */
     text-overflow: ellipsis;
     overflow-x: clip;
 }
@@ -1064,8 +1141,8 @@ nav > #range {
 
 #dirview {
     background: var(--playlist-background-color);
-    width: max(75vw, 648px);
-    max-width: 100%;
+    width: 648px;
+    min-width: 75vw;
 }
 
 #dirview > a {
@@ -1100,6 +1177,7 @@ nav > #range {
     white-space: nowrap;
     flex: 1;
     margin: 0 12px;
+    min-width: 0;
 }
 
 #dirview h2 {
@@ -1108,25 +1186,46 @@ nav > #range {
     white-space: nowrap;
 }
 
-#dirview :is(input[type="button"], input[type="submit"], input[type="reset"], button) {
+#dirview input[type="button"], #dirview input[type="submit"], #dirview input[type="reset"], #dirview button {
     background-color: transparent;
     color: transparent;
     font-size: 0;
     cursor: pointer;
     width: 32px;
     height: 32px;
-    background-size: 32px;
+    background-size: 100%;
     background-repeat: no-repeat;
+}
+
+@media only screen and (max-width: 750px) {
+    #dirview {
+        font-size: 13px;
+        width: auto;
+        min-width: auto;
+    }
+    #dirview > a {
+        padding: 8px 10px;
+    }
+    #dirview > a > img {
+        height: 24px;
+    }
+    #dirview h1 {
+        margin: 0 8px;
+    }
+    #dirview input[type="button"], #dirview input[type="submit"], #dirview input[type="reset"], #dirview button {
+        width: 24px;
+        height: 24px;
+    }
 }
 
 
 
-html:has(iframe) {
+html#reader-doc {
     overflow-y: hidden;
     height: 100%;
 }
 
-body:has(iframe) {
+html#reader-doc > body {
     height: 100%;
 }
 

@@ -1,9 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
     const dirview = document.querySelector('#dirview')
     const update = async (pathname) => {
+        const searchbox = document.querySelector('nav > input#search')
+        if (searchbox) searchbox.value = ''
         const response = await fetch(pathname)
         const text = await response.text()
         const dom = new DOMParser().parseFromString(text, "text/html")
+        document.querySelector('nav > h1').textContent = dom.querySelector('nav > h1').textContent
         dirview.innerHTML = dom.querySelector('main > #dirview').innerHTML
         Array.from(document.querySelectorAll('#dirview > a')).forEach(v => {
             v.addEventListener('click', clickHandler)
