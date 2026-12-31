@@ -8,10 +8,10 @@ window.addEventListener('load', () => {
         'ArrowLeft', 'ArrowRight'
     ]
     const prev = () => {
-        document.querySelector('nav#i-r-nav a#i-r-prev')?.click()
+        if (document.querySelector('nav#i-r-nav a#i-r-prev')) document.querySelector('nav#i-r-nav a#i-r-prev').click()
     }
     const next = () => {
-        document.querySelector('nav#i-r-nav a#i-r-next')?.click()
+        if (document.querySelector('nav#i-r-nav a#i-r-next')) document.querySelector('nav#i-r-nav a#i-r-next').click()
     }
     document.onkeydown = function(e) {
         if (!keyList.includes(e.key) || e.ctrlKey) return

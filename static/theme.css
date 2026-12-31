@@ -1229,9 +1229,11 @@ html#reader-doc > body {
     height: 100%;
 }
 
-dialog#toc {
+#toc {
+    display: none;
+    position: fixed;
+    right: 0;
     top: 51px;
-    margin-left: auto;
     height: calc(100vh - 51px);
     overflow-y: scroll;
     background-color: var(--background-color);
@@ -1240,7 +1242,7 @@ dialog#toc {
     z-index: 100;
 }
 
-input#toc-toggle:checked + dialog#toc {
+input#toc-toggle:checked + #toc {
     display: block;
 }
 
@@ -1254,11 +1256,11 @@ label.backdrop {
     z-index: 10;
 }
 
-input#toc-toggle:checked + dialog#toc + label.backdrop {
+input#toc-toggle:checked + #toc + label.backdrop {
     display: block;
 }
 
-dialog#toc a {
+#toc a {
     display: block;
     padding: 10px;
     position: relative;
@@ -1269,21 +1271,21 @@ dialog#toc a {
     min-width: 300px;
 }
 
-dialog#toc a[href]:hover {
+#toc a[href]:hover {
     background-color: var(--playlist-background-color);
     color: var(--playlist-hover-color);
 }
 
-dialog#toc a[href]:hover:visited {
+#toc a[href]:hover:visited {
     color: var(--playlist-hover-visited-color);
 }
 
-dialog#toc ol {
+#toc ol {
     padding-left: 32px;
     list-style-type: none;
 }
 
-dialog#toc > ol {
+#toc > ol {
     padding-left: 0;
 }
 
