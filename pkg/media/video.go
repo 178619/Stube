@@ -9,12 +9,17 @@ import (
 	"github.com/dhowden/tag"
 )
 
+type Album struct {
+	Name   string
+	Artist string
+}
+
 // Video represents metadata for a single video.
 type Video struct {
 	ID          string
 	Ref         string
 	Title       string
-	Album       string
+	Album       Album
 	Artist      string
 	Disc        int
 	Track       int
@@ -56,11 +61,9 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 	if idx != -1 {
 		ext = strings.ToUpper(name[idx+1:])
 	}
-	var disc int = 0
-	var track int = 0
-	var title, mimeType, album, comment string
+	var disc, track int
+	var title, mimeType, album, comment, artist, albumArtist string
 	var pic *tag.Picture
-	var artist string = ""
 	m, err := tag.ReadFrom(f)
 	if err != nil {
 		if t, ok := EXTENSIONS[ext]; ok {
@@ -99,12 +102,15 @@ func ParseVideo(p *Path, name string) (*Video, error) {
 		pic = m.Picture()
 		disc, _ = m.Disc()
 		track, _ = m.Track()
+		if album != "" {
+			albumArtist = m.AlbumArtist()
+		}
 	}
 	v := &Video{
 		ID:          id,
 		Ref:         ref,
 		Title:       title,
-		Album:       album,
+		Album:       Album{album, albumArtist},
 		Artist:      artist,
 		Disc:        disc,
 		Track:       track,

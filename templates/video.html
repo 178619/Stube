@@ -20,7 +20,7 @@
                     <h1>{{ $playing.Title }}</h1>
                     <h2>{{ $playing.Artist }}</h2>
                     <h2>{{ $playing.Modified }}</h2>
-                    <h2>{{ $playing.Album }}</h2>
+                    <h2>{{ $playing.Album.Name }}</h2>
                     <p class="description">{{ $playing.Description }}</p>
                     <details class="description">
                         <summary>Description</summary>
@@ -33,7 +33,7 @@
             <div id="playlist">
                 <input id="search" type="text" placeholder="Search...">
                 {{ range $m := $playlist }}
-                    <a href="/v/{{ $m.Ref }}" title="{{ $m.Title }}" name="{{ $m.ID }}" {{ if $m.Album }} album="{{ $m.Album }}" {{ end }} {{ if $m.Artist }} artist="{{ $m.Artist }}" {{ end }} {{ if eq $m.ID $playing.ID }} class="playing" {{ end }}>
+                    <a href="/v/{{ $m.Ref }}" title="{{ $m.Title }}" name="{{ $m.ID }}" {{ if $m.Album.Name }} album="{{ $m.Album.Name }}" {{ end }} {{ if $m.Artist }} artist="{{ $m.Artist }}" {{ end }} {{ if eq $m.ID $playing.ID }} class="playing" {{ end }}>
                         <img loading="lazy" {{ if $m.ThumbType }} src="/t/{{ $m.Ref }}" {{ else }} src="/static/default.svg" class="invert-light" {{ end }}>
                         <div>
                             <h1>{{ $m.Title }}</h1>

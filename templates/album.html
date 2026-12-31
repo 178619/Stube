@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Stube</title>
+        {{ template "head.html" }}
+        <script type="application/javascript" src="/static/normalizer.js"></script>
+        <script type="application/javascript" src="/static/home.js"></script>
+    </head>
+    <body>
+        <nav><a href="/">Stube</a></nav>
+        <main>
+            <div id="homeview" class="searchable">
+                {{ range $m := .Playlist }}
+                    <a href="/m/{{ $m.Ref }}" title="{{ $m.Album.Name }}" name="{{ $m.Album.Name }}" key="{{ $m.Album.Name }}￨{{ $m.Album.Artist }}">
+                        <img loading="lazy" {{ if $m.ThumbType }} src="/t/{{ $m.Ref }}" {{else}} src="/static/default.svg" class="invert-light" {{ end }}>
+                        <div>
+                            <h1>{{ $m.Album.Name }}</h1>
+                            <h2>{{ $m.Album.Artist }}</h2>
+                            <h2>{{ $m.Modified }}</h2>
+                        </div>
+                    </a>
+                {{ end }}
+            </div>
+        </main>
+    </body>
+</html>

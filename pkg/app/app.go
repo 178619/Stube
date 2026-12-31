@@ -64,6 +64,7 @@ func NewApp(cfg *Config) (*App, error) {
 	r := mux.NewRouter().StrictSlash(true)
 	r.HandleFunc("/", a.indexHandler).Methods("GET")
 	r.HandleFunc("/v", a.homeHandler).Methods("GET")
+	r.HandleFunc("/m", a.albumHandler).Methods("GET")
 	r.HandleFunc("/b", a.bookIndexHandler).Methods("GET")
 	r.HandleFunc("/f/{id}", a.fileHandler).Methods("GET")
 	r.HandleFunc("/f/{prefix:.*}/{id}", a.fileHandler).Methods("GET")

@@ -27,6 +27,13 @@ func (p Playlist) SortByTrack() {
 	})
 }
 
+// SortByAlbum sorts the playlist by album (for sorting).
+func (p Playlist) SortByAlbum() {
+	sort.Slice(p, func(i, j int) bool {
+		return p[i].Album.Name < p[j].Album.Name || p[i].Album.Name == p[j].Album.Name && p[i].Album.Artist < p[j].Album.Artist
+	})
+}
+
 type PathList []*Path
 
 // Len returns length of array (for sorting).

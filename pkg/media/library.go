@@ -360,7 +360,7 @@ func (lib *Library) Playlist() Playlist {
 }
 
 // AlbumPlaylist returns a Playlist of videos in album, sorted by disc and track.
-func (lib *Library) AlbumPlaylist(album string) Playlist {
+func (lib *Library) AlbumPlaylist(album Album) Playlist {
 	lib.mu.RLock()
 	defer lib.mu.RUnlock()
 	var pl Playlist
@@ -371,6 +371,32 @@ func (lib *Library) AlbumPlaylist(album string) Playlist {
 	}
 	sort.Sort(pl)
 	pl.SortByTrack()
+	return pl
+}
+
+// AlbumList returns a list of the first track of albums.
+func (lib *Library) AlbumList() Playlist {
+	lib.mu.RLock()
+	defer lib.mu.RUnlock()
+	m := make(map[Album]*Video)
+	for _, v := range lib.videos {
+		if v.Album.Name == "" {
+			continue
+		}
+		p, ok := m[v.Album]
+		a, b := 0, 0
+		if ok {
+			a, b = v.Disc<<16+v.Track, p.Disc<<16+p.Track
+		}
+		if !ok || a < b || a == b && v.Timestamp.After(p.Timestamp) {
+			m[v.Album] = v
+		}
+	}
+	pl := make(Playlist, 0, len(m))
+	for _, v := range m {
+		pl = append(pl, v)
+	}
+	pl.SortByAlbum()
 	return pl
 }
 

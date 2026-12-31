@@ -114,6 +114,15 @@ func (a *App) homeHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// HTTP handler for /m
+func (a *App) albumHandler(w http.ResponseWriter, r *http.Request) {
+	log.Printf("/m")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	a.executeTemplate(w, "album.html", PlayData{
+		Playlist: a.Library.AlbumList(),
+	})
+}
+
 // HTTP handler for /b
 func (a *App) bookIndexHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("/b")
@@ -157,7 +166,7 @@ func (a *App) musicHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 		a.executeTemplate(w, "music.html", PlayData{
 			Playing:  &media.Video{ID: ""},
-			Playlist: a.Library.AlbumPlaylist(""),
+			Playlist: a.Library.AlbumPlaylist(media.Album{}),
 		})
 		return
 	}
@@ -474,7 +483,7 @@ func (a *App) infoHandler(w http.ResponseWriter, r *http.Request) {
 			ID:          playing.ID,
 			Ref:         playing.Ref,
 			Title:       playing.Title,
-			Album:       playing.Album,
+			Album:       playing.Album.Name,
 			Disc:        playing.Disc,
 			Track:       playing.Track,
 			Description: playing.Description,

@@ -20,7 +20,7 @@
                     <h1>{{ if $playing.Disc }}{{ $playing.Disc }}-{{ end }}{{ if $playing.Track }}{{ $playing.Track }}.&#xA0;{{ end }}{{ $playing.Title }}</h1>
                     <h2>{{ $playing.Artist }}</h2>
                     <h2>{{ $playing.Modified }}</h2>
-                    <h2>{{ $playing.Album }}</h2>
+                    <h2>{{ $playing.Album.Name }}</h2>
                     <p class="description">{{ $playing.Description }}</p>
                     <details class="description">
                         <summary>Description</summary>

@@ -11,12 +11,12 @@
         <main>
             <div id="homeview" class="searchable">
                 {{ range $m := .Playlist }}
-                    <a href="/v/{{ $m.Ref }}" title="{{ $m.Title }}" name="{{ $m.ID }}" key="{{ $m.ID }}￨{{ $m.Title }}￨{{ $m.Album }}￨{{ $m.Artist }}">
+                    <a href="/v/{{ $m.Ref }}" title="{{ $m.Title }}" name="{{ $m.ID }}" key="{{ $m.ID }}￨{{ $m.Title }}￨{{ $m.Album.Name }}￨{{ $m.Artist }}">
                         <img loading="lazy" {{ if $m.ThumbType }} src="/t/{{ $m.Ref }}" {{else}} src="/static/default.svg" class="invert-light" {{ end }}>
                         <div>
                             <h1>{{ $m.Title }}</h1>
-                            {{ if $m.Album }}
-                                <h2>{{ $m.Album }}</h2>
+                            {{ if $m.Album.Name }}
+                                <h2>{{ $m.Album.Name }}</h2>
                             {{ end }}
                             <h2>{{ $m.Modified }}</h2>
                         </div>
