@@ -2,12 +2,24 @@
     background-image: url('/static/icons/add.svg');
 }
 
+[data-icon="album"] {
+    background-image: url('/static/icons/album.svg');
+}
+
 [data-icon="archive"] {
     background-image: url('/static/icons/archive.svg');
 }
 
 [data-icon="audio"] {
     background-image: url('/static/icons/audio.svg');
+}
+
+[data-icon="book"] {
+    background-image: url('/static/icons/books.svg');
+}
+
+[data-icon="books"] {
+    background-image: url('/static/icons/books.svg');
 }
 
 [data-icon="caption"] {
@@ -36,6 +48,10 @@
 
 [data-icon="download"] {
     background-image: url('/static/icons/download.svg');
+}
+
+[data-icon="files"] {
+    background-image: url('/static/icons/files.svg');
 }
 
 [data-icon="embed"] {
@@ -76,6 +92,10 @@
 
 [data-icon="loop-random"] {
     background-image: url('/static/icons/loop-random.svg');
+}
+
+[data-icon="media"] {
+    background-image: url('/static/icons/media.svg');
 }
 
 [data-icon="menu-close"] {
