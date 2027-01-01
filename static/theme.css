@@ -233,7 +233,6 @@ details > summary {
     margin-left: 10px;
     width: 300px;
     height: 600px;
-    max-height: calc(100vh - 100px);
     background: var(--playlist-background-color);
     box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.25);
     overflow-x: hidden;
@@ -815,6 +814,9 @@ details.description {
     #mask cue {
         font-size: 18px;
     }
+    #playlist {
+        max-height: calc(100vh - 100px);
+    }
 }
 
 /* 240p */
@@ -891,7 +893,7 @@ details.description {
         margin-top: 36px;
         margin-left: 0;
         display: block;
-        height: calc(100vh - 480px);
+        height: calc(100vh - 496px);
         min-height: 240px;
         max-height: none;
     }
