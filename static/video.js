@@ -135,10 +135,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     const getFullscreen = () => {
-        if (document.fullscreenElement) {
-            document.exitFullscreen()
-        } else {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+            if (document.exitFullscreen) {
+                document.exitFullscreen()
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen()
+            }
+        } else if (document.body.requestFullscreen) {
             document.body.requestFullscreen()
+        } else if (document.body.webkitRequestFullscreen) {
+            document.body.webkitRequestFullscreen()
+        } else if (video.webkitEnterFullscreen) {
+            video.webkitEnterFullscreen()
         }
     }
     const addTime = (v) => {
@@ -206,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 title: target.querySelector('h1')?.textContent || target.pathname.split('/').pop(),
                 artist: target.getAttribute('artist') || undefined,
                 album: document.querySelectorAll('#player > h2')[2]?.textContent || undefined,
-                artwork: [  
+                artwork: [
                     {
                         src: location.origin + '/t/' + target.pathname.slice(3)
                     }
@@ -276,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 oneAlert('Playspeed: ' + video.playbackRate + 'x')
                 break
             case ">":
-                if (video.playbackRate < 3.75) video.playbackRate = Math.round(video.playbackRate * 4 + 1) / 4;  else video.playbackRate = 4
+                if (video.playbackRate < 3.75) video.playbackRate = Math.round(video.playbackRate * 4 + 1) / 4; else video.playbackRate = 4
                 oneAlert('Playspeed: ' + video.playbackRate + 'x')
                 break
             case "m":
@@ -640,6 +648,19 @@ document.addEventListener('DOMContentLoaded', () => {
             player.classList.remove('fullscreen')
         }
     })
+    document.addEventListener('webkitfullscreenchange', (e) => {
+        if (document.webkitFullscreenElement) {
+            player.classList.add('fullscreen')
+        } else {
+            player.classList.remove('fullscreen')
+        }
+    })
+    video.addEventListener('webkitbeginfullscreen', () => {
+        if (cueJS) cueJSStyle.innerHTML = ''
+    })
+    video.addEventListener('webkitendfullscreen', () => {
+        if (cueJS) cueJSStyle.innerHTML = '::cue {visibility: hidden;}'
+    })
     const updateSeeker = () => {
         document.getElementById("seeker").max = video.duration * 1000
         document.getElementById("seeker").value = video.currentTime * 1000
@@ -775,7 +796,7 @@ document.addEventListener('DOMContentLoaded', () => {
             title: document.querySelector('#player > h1')?.textContent || document.querySelector('h1')?.textContent || location.pathname.split('/').pop(),
             artist: document.querySelector('#player > h2')?.textContent || undefined,
             album: document.querySelectorAll('#player > h2')[2]?.textContent || undefined,
-            artwork: [  
+            artwork: [
                 {
                     src: location.origin + '/t/' + location.pathname.slice(3)
                 }
